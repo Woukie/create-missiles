@@ -30,15 +30,17 @@ import net.woukie.createmissiles.block.assemblypanel.AssemblyPanelBlockEntity;
 import net.woukie.createmissiles.block.entity.AbstractBasicBlockEntity;
 import net.woukie.createmissiles.block.navigationpanel.messages.UpdateMapDataMessage;
 import net.woukie.createmissiles.inventory.NavigationPanelMenu;
-import net.woukie.createmissiles.missiles.Trajectory;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
-import net.woukie.createmissiles.missiles.trajectories.BallisticTrajectory;
 import net.woukie.createmissiles.registry.BlockEntities;
 import net.woukie.createmissiles.registry.PartTypes;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
     public static final int SLOT_MAP = 0;
@@ -48,7 +50,8 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
     private boolean initialized;
     private BlockPos target;
     private final ContainerData dataAccess;
-    private Trajectory simulatedTrajectory;
+    private List<Double> launchAngles = new ArrayList<>();
+    private int selectedLaunchAngle = -1;
 
     public NavigationPanelBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
@@ -81,30 +84,8 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
                             getLevel(),
                             BlockEntities.ASSEMBLY_PANEL.get()
                     ) == null ? 0 : 1;
-                    case 13 -> {
-                        if (simulatedTrajectory instanceof BallisticTrajectory ballisticTrajectory) {
-                            yield Float.floatToIntBits((float) (double) ballisticTrajectory.getUpperLaunchAngle()) >> 16;
-                        }
-                        yield 90;
-                    }
-                    case 14 -> {
-                        if (simulatedTrajectory instanceof BallisticTrajectory ballisticTrajectory) {
-                            yield Float.floatToIntBits((float) (double) ballisticTrajectory.getUpperLaunchAngle()) & 0xFFFF;
-                        }
-                        yield 90;
-                    }
-                    case 15 -> {
-                        if (simulatedTrajectory instanceof BallisticTrajectory ballisticTrajectory) {
-                            yield Float.floatToIntBits((float) (double) ballisticTrajectory.getLowerLaunchAngle()) >> 16;
-                        }
-                        yield 0;
-                    }
-                    case 16 -> {
-                        if (simulatedTrajectory instanceof BallisticTrajectory ballisticTrajectory) {
-                            yield Float.floatToIntBits((float) (double) ballisticTrajectory.getLowerLaunchAngle()) & 0xFFFF;
-                        }
-                        yield 0;
-                    }
+                    case 13 -> 0; // TODO used by getLaunchAngle()
+                    case 14 -> 0; // TODO as above
                     default -> 0;
                 };
             }
@@ -129,14 +110,14 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
 
     public void fuelClicked(float fuelPercent) {
         this.thrustDurationPercent = fuelPercent;
-        this.simulatedTrajectory = null;
+        clearSolutions();
     }
 
     public void mapClicked(double mapCrosshairX, double mapCrosshairZ) {
         this.mapCrosshairX = mapCrosshairX;
         this.mapCrosshairZ = mapCrosshairZ;
         this.target = null;
-        this.simulatedTrajectory = null;
+        clearSolutions();
     }
 
     public BlockPos getTarget() {
@@ -147,14 +128,14 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         ItemStack mapItem = getItem(SLOT_MAP);
         if (!mapItem.is(Items.FILLED_MAP) || level == null) {
             target = null;
-            this.simulatedTrajectory = null;
+            clearSolutions();
             return;
         }
 
         MapItemSavedData mapData = MapItem.getSavedData(mapItem, level);
         if (mapData == null) {
             target = null;
-            this.simulatedTrajectory = null;
+            clearSolutions();
             return;
         }
 
@@ -189,21 +170,8 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         AssemblyPanelBlockEntity assemblyPanel = (AssemblyPanelBlockEntity) blockEntity;
         if (!assemblyPanel.hasAllAssemblies()) return;
 
-        if (simulatedTrajectory == null) {
-            var warheadType = (WarheadType) PartTypes.get(assemblyPanel.getItem(0));
-            var chassisType = (ChassisType) PartTypes.get(assemblyPanel.getItem(1));
-            var thrusterType = (ThrusterType) PartTypes.get(assemblyPanel.getItem(2));
-            Vector3d start = new Vector3d(getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ()).add(.5d, .5d, .5d);
-            Vector3d end = new Vector3d(target.getX(), target.getY(), target.getZ()).add(.5d, .5d, .5d);
-            simulatedTrajectory = thrusterType.createTrajectory(level, start, end, warheadType, chassisType, thrusterType, null, this);
-        }
-
-        if (simulatedTrajectory instanceof BallisticTrajectory ballisticTrajectory) {
-            var low = ballisticTrajectory.getLowerDistanceToTarget();
-            var up = ballisticTrajectory.getUpperDistanceToTarget();
-            if (low == null || up == null || low + up > 0.5F) {
-                ballisticTrajectory.refineLaunchAngleOnce();
-            }
+        if (selectedLaunchAngle == -1) {
+            recalculateSolutions(assemblyPanel);
         }
     }
 
@@ -274,18 +242,36 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         return i == 0 && itemStack.is(Items.FILLED_MAP);
     }
 
-    public double getUpperLaunchAngle() {
-        if (simulatedTrajectory instanceof BallisticTrajectory ballisticTrajectory) {
-            return ballisticTrajectory.getUpperLaunchAngle();
-        }
-        return 0;
+    private void recalculateSolutions(AssemblyPanelBlockEntity assemblyPanel) {
+        clearSolutions();
+
+        var warheadType = (WarheadType) PartTypes.get(assemblyPanel.getItem(0));
+        var chassisType = (ChassisType) PartTypes.get(assemblyPanel.getItem(1));
+        var thrusterType = (ThrusterType) PartTypes.get(assemblyPanel.getItem(2));
+        Vector3d start = new Vector3d(getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ()).add(.5d, .5d, .5d);
+        Vector3d end = new Vector3d(target.getX(), target.getY(), target.getZ()).add(.5d, .5d, .5d);
+
+        // TODO: launchAngles
+
+        cycleSolution();
     }
 
-    public double getLowerLaunchAngle() {
-        if (simulatedTrajectory instanceof BallisticTrajectory ballisticTrajectory) {
-            return ballisticTrajectory.getLowerLaunchAngle();
+    private void clearSolutions() {
+        launchAngles.clear();
+        selectedLaunchAngle = -1;
+    }
+
+    public void cycleSolution() {
+        if (launchAngles.isEmpty()) {
+            selectedLaunchAngle = -1;
+        } else {
+            selectedLaunchAngle = (selectedLaunchAngle + 1) % launchAngles.size();
         }
-        return 0;
+    }
+
+    public @Nullable Double getLaunchAngle() {
+        if (selectedLaunchAngle == -1) return null;
+        return launchAngles.get(selectedLaunchAngle);
     }
 
     public float getThrustDurationPercent() {
