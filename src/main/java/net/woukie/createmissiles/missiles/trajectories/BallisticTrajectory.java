@@ -71,7 +71,7 @@ public class BallisticTrajectory extends Trajectory {
 
         if (elapsedTime < thrustDurationPercent * chassisType.getFuelCapacity() / thrusterType.getBurnRate()) {
             double launchAngle = (upperLaunchAngle + lowerLaunchAngle) / 2;
-            double angle = Math.toRadians(Mth.lerp((double) tick / (double) turnTicks, 90, launchAngle));
+            double angle = Math.toRadians(Mth.clampedLerp((double) tick / (double) turnTicks, 90, launchAngle));
             double forceHorizontal = thrust * Math.cos(angle) / mass;
             acceleration.add(
                     launchDirection.x * forceHorizontal,
