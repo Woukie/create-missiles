@@ -42,7 +42,7 @@ import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.MissilePartType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
-import net.woukie.createmissiles.missiles.trajectories.BallisticTrajectory;
+import net.woukie.createmissiles.missiles.trajectories.AimableTrajectory;
 import net.woukie.createmissiles.recipe.MissileIngredient;
 import net.woukie.createmissiles.recipe.MissilePartRecipe;
 import net.woukie.createmissiles.registry.*;
@@ -407,8 +407,6 @@ public class ControlPanelBlockEntity extends AbstractBasicBlockEntity {
         BlockPos sourceBlockPos = cornerLaunchPadPos.relative(launchPadDirection, 1).relative(launchPadDirection.getClockWise());
         Vector3f source = sourceBlockPos.getCenter().toVector3f();
 
-        getLevel().playSound(null, sourceBlockPos, SoundEvents.BUTTON.get(), SoundSource.BLOCKS);
-
         //noinspection RedundantCast
         Trajectory trajectory = thrusterType.createTrajectory(
                 level, new Vector3d(source),
@@ -418,10 +416,13 @@ public class ControlPanelBlockEntity extends AbstractBasicBlockEntity {
                 navigationPanel
         );
 
-        if (trajectory instanceof BallisticTrajectory ballisticTrajectory) {
-            ballisticTrajectory.setLowerLaunchAngle(navigationPanel.getLowerLaunchAngle());
-            ballisticTrajectory.setUpperLaunchAngle(navigationPanel.getUpperLaunchAngle());
+        if (trajectory instanceof AimableTrajectory aimableTrajectory) {
+            Double launchAngle = navigationPanel.getLaunchAngle();
+            if (launchAngle == null) return;
+            aimableTrajectory.setLaunchAngle(launchAngle);
         }
+
+        getLevel().playSound(null, sourceBlockPos, SoundEvents.BUTTON.get(), SoundSource.BLOCKS);
 
         Trajectories trajectories = Trajectories.get();
         trajectories.launch(trajectory);
