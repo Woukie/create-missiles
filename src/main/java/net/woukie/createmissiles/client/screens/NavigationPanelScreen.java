@@ -108,7 +108,6 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         renderMap(gui);
         renderFuel(gui);
         renderTrajectory(gui);
-        renderText(gui);
         gui.pose().popPose();
     }
 
