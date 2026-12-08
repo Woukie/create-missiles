@@ -1,5 +1,6 @@
 package net.woukie.createmissiles.client.screens;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
@@ -43,6 +44,8 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final ResourceLocation WHITE_DOT = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/white_dot.png");
     private static final ResourceLocation FUEL_GAUGE = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/fuel_gauge.png");
     private static final ResourceLocation MIN_THRUST_DURATION = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/min_thrust_duration.png");
+    private static final ResourceLocation SOLUTION_BUTTON = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/solution_button.png");
+    private static final ResourceLocation SOLUTION_BUTTON_HOVER = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/solution_button_hover.png");
 
     private static final int mapLeft = 8;
     private static final int mapTop = 16;
@@ -59,6 +62,11 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final int trajectoryWidth = 53;
     private static final int trajectoryHeight = 53;
     private static final int trajectoryPadding = 2;
+
+    private int cycleSolutionsButtonLeft = 92;
+    private int cycleSolutionsButtonTop = 15;
+    private int cycleSolutionsButtonWidth = 12;
+    private int cycleSolutionsButtonHeight = 12;
 
     private double currentMapCrosshairX = 0;
     private double currentMapCrosshairZ = 0;
@@ -96,6 +104,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.blit(BACKGROUND, 0, 0, 0, 0, this.imageWidth, this.imageHeight);
 
         simulateTrajectory();
+        renderSolutionButton(gui, i, j, f);
         renderMap(gui);
         renderFuel(gui);
         renderTrajectory(gui);
@@ -105,6 +114,10 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
 
     @Override
     public boolean mouseClicked(double x, double z, int i) {
+        if (getMenu().hasMultipleSolutions() && isHovering(cycleSolutionsButtonLeft, cycleSolutionsButtonTop, cycleSolutionsButtonWidth, cycleSolutionsButtonHeight, x, z)) {
+            getMenu().cycleSolutions();
+        }
+
         if (isHovering(mapLeft, mapTop, mapWidth, mapHeight, x, z)) {
             double mapCrosshairX = (x - leftPos - mapLeft) * (128D / mapWidth);
             double mapCrosshairZ = (z - topPos - mapTop) * (128D / mapHeight);
@@ -266,31 +279,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.pose().popPose();
     }
 
-    private void renderText(GuiGraphics gui) {
-        gui.pose().pushPose();
-        float scale = 0.5f;
-        gui.pose().scale(scale, scale, scale);
-        String textTime = Double.toString(maxThrustDuration);
-        int paddingX = 3;
-        gui.drawString(
-                this.font,
-                textTime,
-                (int)((fuelLeft - this.font.width(textTime) - paddingX) / scale),
-                (int)((fuelTop - 2) / scale),
-                0x000000,
-                false
-        );
-        String textDeltaT = "Δt";
-        gui.drawString(
-                this.font,
-                textDeltaT,
-                (int)((fuelLeft - this.font.width(textDeltaT) - paddingX) / scale),
-                (int)((fuelTop + fuelHeight - 2) / scale),
-                0x000000,
-                false);
-        gui.pose().popPose();
-    }
-
+    // TODO: draw burn duration under gauge, over gauge when not enough room
     private void renderFuel(GuiGraphics gui) {
         currentFuel1 += (getMenu().getFuelPercent() - currentFuel2) * 0.1;
         currentFuel2 += (currentFuel1 - currentFuel2) * 0.1;
@@ -310,6 +299,22 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.blit(FUEL_GAUGE, -2, barHeight - 3, 1, 0, 0, 9, 5, 9, 5);
 //        gui.blit(MIN_THRUST_DURATION, -7, barHeightThrust - 2, 1, 0, 0, 5, 6, 5, 6);
         gui.pose().popPose();
+    }
+
+    private void renderSolutionButton(GuiGraphics guiGraphics, int i, int j, float f) {
+        if (getMenu().hasMultipleSolutions()) {
+            PoseStack poseStack = guiGraphics.pose();
+            poseStack.pushPose();
+            ResourceLocation resource = isHovering(cycleSolutionsButtonLeft, cycleSolutionsButtonTop, cycleSolutionsButtonWidth, cycleSolutionsButtonHeight, i, j) ? SOLUTION_BUTTON_HOVER : SOLUTION_BUTTON;
+            guiGraphics.blit(
+                    resource,
+                    cycleSolutionsButtonLeft, cycleSolutionsButtonTop,
+                    0, 0,
+                    cycleSolutionsButtonWidth, cycleSolutionsButtonHeight,
+                    cycleSolutionsButtonWidth, cycleSolutionsButtonHeight
+            );
+            poseStack.popPose();
+        }
     }
 
     private void simulateTrajectory() {
