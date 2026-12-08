@@ -55,7 +55,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         acceleration.set(velocity).mul(-dragCoefficient * velocity.length() / mass).add(gravity);
 
         if (elapsedTime < getBurnTime()) {
-            double angle = Math.toRadians(Mth.lerp((double) tick / (double) turnTicks, 90, launchAngle));
+            double angle = Math.toRadians(Mth.clampedLerp(90, launchAngle, (double) tick / (double) turnTicks));
             double forceHorizontal = thrust * Math.cos(angle) / mass;
             acceleration.add(
                     launchDirection.x * forceHorizontal,
@@ -144,5 +144,9 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     @Override
     public void setLaunchAngle(double launchAngle) {
         this.launchAngle = launchAngle;
+    }
+
+    public Vector3d getVelocity() {
+        return velocity;
     }
 }

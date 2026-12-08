@@ -74,8 +74,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private double lastFuelPercent = 0;
     private double distanceToTarget = 0;
     private BlockPos lastTargetPos = new BlockPos(0, 0, 0);
-    private Float lastUpperLaunchAngle = null;
-    private Float lastLowerLaunchAngle = null;
+    private double lastLaunchAngle = 0;
 
     public NavigationPanelScreen(NavigationPanelMenu abstractContainerMenu, Inventory inventory, Component component) {
         super(abstractContainerMenu, inventory, component);
@@ -321,15 +320,14 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
             return;
         }
 
+        double launchAngle = getMenu().getLaunchAngle();
         if (target.equals(lastTargetPos) &&
                 lastFuelPercent == getMenu().getFuelPercent() &&
-                lastUpperLaunchAngle == getMenu().getUpperLaunchAngle() &&
-                lastLowerLaunchAngle == getMenu().getLowerLaunchAngle()
+                lastLaunchAngle == launchAngle
         ) return;
         lastTargetPos = getMenu().getTarget();
         lastFuelPercent = getMenu().getFuelPercent();
-        lastUpperLaunchAngle = getMenu().getUpperLaunchAngle();
-        lastLowerLaunchAngle = getMenu().getLowerLaunchAngle();
+        lastLaunchAngle = launchAngle;
 
         WarheadType warheadType = (WarheadType) PartTypes.get(getMenu().getWarhead());
         ChassisType chassisType = (ChassisType) PartTypes.get(getMenu().getChassis());
@@ -341,7 +339,6 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         BlockPos source = getMenu().getSource();
         Vector3d start = new Vector3d(source.getX(), source.getY(), source.getZ()).add(.5, .5, .5);
         Vector3d end = new Vector3d(target.getX(), target.getY(), target.getZ()).add(.5, .5, .5);
-        float launchAngle = (getMenu().getLowerLaunchAngle() + getMenu().getUpperLaunchAngle()) / 2;
 
         positions.clear();
         BallisticTrajectory simulatedTrajectory = new BallisticTrajectory(
