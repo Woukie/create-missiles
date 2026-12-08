@@ -50,8 +50,7 @@ public class BallisticTrajectory extends Trajectory {
             launchDirection = new Vector3d(0, 0, 0);
         }
 
-        double currentFlightAngle = Math.atan2(velocity.y, Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z));
-        Vector3d acceleration = getAcceleration(currentFlightAngle, elapsedTime);
+        Vector3d acceleration = getAcceleration(elapsedTime);
 
         velocity.add(acceleration.mul(tickLength));
         lastPosition = new Vector3d(position);
@@ -67,27 +66,21 @@ public class BallisticTrajectory extends Trajectory {
         rotation.set(euler.x, euler.y, euler.z);
     }
 
-    private Vector3d getAcceleration(double currentFlightAngle, double elapsedTime) {
-        double approximateForceDueToAirResistance = 0.03d * (velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z); //0.031
-        double horizontalForceDueToAirResistance = Math.cos(currentFlightAngle) * approximateForceDueToAirResistance;
-        double verticalForceDueToAirResistance = -getSign(velocity.y) * Math.sin(currentFlightAngle) * approximateForceDueToAirResistance;
-        double launchAngle = (upperLaunchAngle + lowerLaunchAngle) / 2;
-        double angle = Mth.lerp((double) tick / (double) turnTicks, 90, launchAngle);
-        double forceHorizontal = thrust * Math.cos(Math.toRadians(angle)) / mass;
+    private Vector3d getAcceleration(double elapsedTime) {
+        Vector3d acceleration = new Vector3d(velocity).mul(-0.03d * velocity.length() / mass).add(gravity);
 
-        if (elapsedTime >= thrustDurationPercent * chassisType.getFuelCapacity() / thrusterType.getBurnRate()) {
-            return new Vector3d(
-                    -getSign(velocity.x) * horizontalForceDueToAirResistance * launchDirection.x / mass,
-                    verticalForceDueToAirResistance / mass + gravity.y,
-                    -getSign(velocity.z) * horizontalForceDueToAirResistance * launchDirection.z / mass
-            );
-        } else {
-            return new Vector3d(
-                    (-getSign(velocity.x) * horizontalForceDueToAirResistance * launchDirection.x / mass) + (launchDirection.x * forceHorizontal),
-                    (verticalForceDueToAirResistance / mass) + (thrust * Math.sin(Math.toRadians(angle)) / mass) + gravity.y,
-                    (-getSign(velocity.z) * horizontalForceDueToAirResistance * launchDirection.z / mass) + (launchDirection.z * forceHorizontal)
+        if (elapsedTime < thrustDurationPercent * chassisType.getFuelCapacity() / thrusterType.getBurnRate()) {
+            double launchAngle = (upperLaunchAngle + lowerLaunchAngle) / 2;
+            double angle = Math.toRadians(Mth.lerp((double) tick / (double) turnTicks, 90, launchAngle));
+            double forceHorizontal = thrust * Math.cos(angle) / mass;
+            acceleration.add(
+                    launchDirection.x * forceHorizontal,
+                    thrust * Math.sin(angle) / mass,
+                    launchDirection.z * forceHorizontal
             );
         }
+
+        return acceleration;
     }
 
     //    Called when launching a missile from the control panel, and when simulating (next constructor)
@@ -265,9 +258,5 @@ public class BallisticTrajectory extends Trajectory {
 
     public void setLowerLaunchAngle(Double lowerLaunchAngle) {
         this.lowerLaunchAngle = lowerLaunchAngle;
-    }
-
-    private int getSign(double val){
-        return val >= 0 ? 1 : -1;
     }
 }
