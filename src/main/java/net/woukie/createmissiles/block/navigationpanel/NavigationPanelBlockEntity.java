@@ -30,9 +30,12 @@ import net.woukie.createmissiles.block.assemblypanel.AssemblyPanelBlockEntity;
 import net.woukie.createmissiles.block.entity.AbstractBasicBlockEntity;
 import net.woukie.createmissiles.block.navigationpanel.messages.UpdateMapDataMessage;
 import net.woukie.createmissiles.inventory.NavigationPanelMenu;
+import net.woukie.createmissiles.missiles.Trajectory;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
+import net.woukie.createmissiles.missiles.trajectories.AimableTrajectory;
+import net.woukie.createmissiles.missiles.trajectories.AimableTrajectorySolver;
 import net.woukie.createmissiles.registry.BlockEntities;
 import net.woukie.createmissiles.registry.PartTypes;
 import org.jetbrains.annotations.NotNull;
@@ -85,6 +88,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
                             BlockEntities.ASSEMBLY_PANEL.get()
                     ) == null ? 0 : 1;
                     case 13, 14, 15, 16 -> (int) (Double.doubleToLongBits(getLaunchAngleSynced()) >> (16 * (16 - i))) & 0xFFFF;
+                    case 17 -> launchAngles.size();
                     default -> 0;
                 };
             }
@@ -92,7 +96,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
             public void set(int i, int j) {}
 
             public int getCount() {
-                return 17;
+                return 18;
             }
         };
     }
@@ -190,6 +194,13 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         this.mapCrosshairX = compoundTag.getDouble("MapCrosshairX");
         this.mapCrosshairZ = compoundTag.getDouble("MapCrosshairZ");
         this.thrustDurationPercent = compoundTag.getFloat("FuelPercent");
+
+        if (compoundTag.contains("LaunchAngles")) {
+            var angles = compoundTag.getCompound("LaunchAngles");
+            launchAngles = angles.getAllKeys().stream().map(angles::getDouble).toList();
+        }
+
+        this.selectedLaunchAngle = compoundTag.contains("SelectedLaunchAngle") ? compoundTag.getInt("SelectedLaunchAngle") : 0;
     }
 
     @Override
@@ -199,6 +210,11 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         compoundTag.putDouble("MapCrosshairX", this.mapCrosshairX);
         compoundTag.putDouble("MapCrosshairZ", this.mapCrosshairZ);
         compoundTag.putFloat("FuelPercent", this.thrustDurationPercent);
+        compoundTag.putInt("SelectedLaunchAngle", this.selectedLaunchAngle);
+
+        var angles = new CompoundTag();
+        for (int i = 0; i < launchAngles.size(); i++) angles.putDouble(""+i, launchAngles.get(i));
+        compoundTag.put("LaunchAngles", angles);
 
         ContainerHelper.saveAllItems(compoundTag, this.items, registries);
     }
@@ -250,7 +266,10 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         Vector3d start = new Vector3d(getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ()).add(.5d, .5d, .5d);
         Vector3d end = new Vector3d(target.getX(), target.getY(), target.getZ()).add(.5d, .5d, .5d);
 
-        // TODO: launchAngles
+        Trajectory trajectory = thrusterType.createTrajectory(level, start, end, warheadType, chassisType, thrusterType, null, this);
+        if (trajectory instanceof AimableTrajectory aimableTrajectory) {
+            launchAngles.addAll(AimableTrajectorySolver.solve(aimableTrajectory));
+        }
 
         cycleSolution();
     }
