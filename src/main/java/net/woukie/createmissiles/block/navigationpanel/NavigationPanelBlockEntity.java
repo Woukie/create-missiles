@@ -84,8 +84,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
                             getLevel(),
                             BlockEntities.ASSEMBLY_PANEL.get()
                     ) == null ? 0 : 1;
-                    case 13 -> 0; // TODO used by getLaunchAngle()
-                    case 14 -> 0; // TODO as above
+                    case 13, 14, 15, 16 -> (int) (Double.doubleToLongBits(getLaunchAngleSynced()) >> (16 * (16 - i))) & 0xFFFF;
                     default -> 0;
                 };
             }
@@ -272,6 +271,11 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
     public @Nullable Double getLaunchAngle() {
         if (selectedLaunchAngle == -1) return null;
         return launchAngles.get(selectedLaunchAngle);
+    }
+
+    private double getLaunchAngleSynced() {
+        Double launchAngle = getLaunchAngle();
+        return launchAngle == null ? Double.NaN : launchAngle;
     }
 
     public float getThrustDurationPercent() {

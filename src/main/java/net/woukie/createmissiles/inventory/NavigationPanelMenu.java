@@ -150,13 +150,11 @@ public class NavigationPanelMenu extends AbstractBasicMenu {
         PacketDistributor.sendToServer(new ClickFuelMessage(source.getX(), getSource().getY(), getSource().getZ(), fuelClickZ));
     }
 
-    public float getUpperLaunchAngle() {
-        int combinedBits = (containerData.get(13) << 16) | (containerData.get(14) & 0xFFFF);
-        return Float.intBitsToFloat(combinedBits);
-    }
-
-    public float getLowerLaunchAngle() {
-        int combinedBits = (containerData.get(15) << 16) | (containerData.get(16) & 0xFFFF);
-        return Float.intBitsToFloat(combinedBits);
+    public double getLaunchAngle() {
+        long bits = 0;
+        for (int i = 13; i <= 16; i++) {
+            bits = (bits << 16) | (containerData.get(i) & 0xFFFF);
+        }
+        return Double.longBitsToDouble(bits);
     }
 }
