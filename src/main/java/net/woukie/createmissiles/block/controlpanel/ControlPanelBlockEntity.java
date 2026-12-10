@@ -49,7 +49,6 @@ import net.woukie.createmissiles.registry.*;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
-import org.joml.Vector3f;
 
 import java.util.Map;
 import java.util.Optional;
@@ -204,7 +203,7 @@ public class ControlPanelBlockEntity extends AbstractBasicBlockEntity {
         thrusterBuildPercent = MissilePartRecipe.getBuildPercentage(thrusterType, level, items);
 
         if (level != null) {
-            var soundOrigin = cornerLaunchPadPos.relative(facing).relative(facing.getClockWise());
+            var soundOrigin = MultiblockHelper.getLaunchPadCentre(cornerLaunchPadPos, facing);
             int newBuildTotal = warheadBuildPercent + chassisBuildPercent + thrusterBuildPercent;
             if (oldBuildTotal < newBuildTotal) {
                 var p = soundOrigin.getCenter();
@@ -254,7 +253,7 @@ public class ControlPanelBlockEntity extends AbstractBasicBlockEntity {
         BlockPos entityPosition = getBlockPos();
         if (cornerLaunchPadPos != null) {
             var forward = getBlockState().getValue(AssemblyPanelBlock.FACING).getOpposite();
-            entityPosition = new BlockPos(cornerLaunchPadPos).relative(forward).relative(forward.getClockWise());
+            entityPosition = MultiblockHelper.getLaunchPadCentre(cornerLaunchPadPos, forward);
         }
 
         Entity entity = level.getEntity(this.entityId);
@@ -403,14 +402,15 @@ public class ControlPanelBlockEntity extends AbstractBasicBlockEntity {
 
         BlockPos targetBlock = navigationPanel.getTarget();
         if (targetBlock == null) return;
-        Vector3f target = targetBlock.getCenter().toVector3f();
-        BlockPos sourceBlockPos = cornerLaunchPadPos.relative(launchPadDirection, 1).relative(launchPadDirection.getClockWise());
-        Vector3f source = sourceBlockPos.getCenter().toVector3f();
+        BlockPos sourceBlockPos = MultiblockHelper.getLaunchPadCentre(cornerLaunchPadPos, launchPadDirection);
+        Vector3d target = new Vector3d(targetBlock.getX(), targetBlock.getY(), targetBlock.getZ()).add(.5d, .5d, .5d);
+        Vector3d source = new Vector3d(sourceBlockPos.getX(), sourceBlockPos.getY(), sourceBlockPos.getZ()).add(.5d, .5d, .5d);
 
         //noinspection RedundantCast
         Trajectory trajectory = thrusterType.createTrajectory(
-                level, new Vector3d(source),
-                new Vector3d(target),
+                level,
+                source,
+                target,
                 warheadType, chassisType, thrusterType,
                 (Container)this,
                 navigationPanel
