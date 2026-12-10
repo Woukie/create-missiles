@@ -28,6 +28,7 @@ public abstract class ThrusterType extends MissilePartType {
 
     public abstract float getThrust();
     public abstract float getBurnRate();
+    public abstract float getFuelDensity();
 
     @Override
     public void registerJEIStats(MutableComponent component) {

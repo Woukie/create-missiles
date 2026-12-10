@@ -52,14 +52,17 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     }
 
     private void updateAcceleration(double elapsedTime) {
-        acceleration.set(velocity).mul(-dragCoefficient * velocity.length() / mass).add(gravity);
+        double burnTime = getBurnTime();
+        double remainingFuel = Math.max(0, thrustDurationPercent * chassisType.getFuelCapacity() - thrusterType.getBurnRate() * elapsedTime);
+        double totalMass = mass + thrusterType.getFuelDensity() * remainingFuel;
+        acceleration.set(velocity).mul(-dragCoefficient * velocity.length() / totalMass).add(gravity);
 
-        if (elapsedTime < getBurnTime()) {
+        if (elapsedTime < burnTime) {
             double angle = Math.toRadians(Mth.clampedLerp(90, launchAngle, (double) tick / (double) turnTicks));
-            double forceHorizontal = thrust * Math.cos(angle) / mass;
+            double forceHorizontal = thrust * Math.cos(angle) / totalMass;
             acceleration.add(
                     launchDirection.x * forceHorizontal,
-                    thrust * Math.sin(angle) / mass,
+                    thrust * Math.sin(angle) / totalMass,
                     launchDirection.z * forceHorizontal
             );
         }

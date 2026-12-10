@@ -49,6 +49,11 @@ public class WitheredThruster extends ThrusterType {
     }
 
     @Override
+    public float getFuelDensity() {
+        return 1;
+    }
+
+    @Override
     public float getMass() {
         return 20f;
     }
