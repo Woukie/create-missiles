@@ -30,7 +30,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     private Vector3d launchDirection;
     protected double launchAngle;
 
-//    Reused every tick, the solver ticks thousands of these
+    //    Reused every tick, the solver ticks thousands of these
     private final Vector3d acceleration = new Vector3d();
 
     @Override
@@ -77,7 +77,8 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         this.thrust = thrusterType.getThrust();
         this.thrustDurationPercent = thrustDurationPercent;
         this.mass = thrusterType.getMass() + chassisType.getMass() + warheadType.getMass();
-        this.launchDirection = new Vector3d(target.x - start.x, 0, target.z - start.z).normalize();
+        Vector3d horizontal = new Vector3d(target.x - start.x, 0, target.z - start.z);
+        this.launchDirection = horizontal.lengthSquared() > 0 ? horizontal.normalize() : new Vector3d(0, 0, 1);
         this.launchAngle = 45;
     }
 
