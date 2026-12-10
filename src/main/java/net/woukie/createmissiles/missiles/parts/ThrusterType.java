@@ -37,5 +37,7 @@ public abstract class ThrusterType extends MissilePartType {
         component.append("\n");
         component.append(Component.translatable("description.jei.createmissiles.generic.burn_rate", Float.toString(getBurnRate())));
         component.append("\n");
+        component.append(Component.translatable("description.jei.createmissiles.generic.density", Float.toString(getFuelDensity())));
+        component.append("\n");
     }
 }
