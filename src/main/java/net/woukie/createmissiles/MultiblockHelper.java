@@ -6,9 +6,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.woukie.createmissiles.block.controlpanel.ControlPanelBlockEntity;
 import net.woukie.createmissiles.block.launchpad.LaunchPadBlockEntity;
 import net.woukie.createmissiles.registry.BlockEntities;
+import org.jetbrains.annotations.Nullable;
 
 public class MultiblockHelper {
     public static BlockPos findCorner(BlockPos origin, Direction facing, Level level) {
@@ -21,6 +23,19 @@ public class MultiblockHelper {
         }
 
         return null;
+    }
+
+    public static BlockPos getLaunchPadCentre(BlockPos corner, Direction facing) {
+        return corner.relative(facing).relative(facing.getClockWise());
+    }
+
+//    From a panel
+    public static @Nullable BlockPos findLaunchPadCentre(BlockPos origin, Level level) {
+        BlockState state = level.getBlockState(origin);
+        if (!state.hasProperty(HorizontalDirectionalBlock.FACING)) return null;
+        Direction facing = state.getValue(HorizontalDirectionalBlock.FACING).getOpposite();
+        BlockPos corner = findCorner(origin, facing, level);
+        return corner == null ? null : getLaunchPadCentre(corner, facing);
     }
 
     public static BlockEntity findEdgeBlock(BlockEntity origin, Level level, BlockEntityType<?> type) {
