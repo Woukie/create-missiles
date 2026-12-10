@@ -55,6 +55,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
     private final ContainerData dataAccess;
     private List<Double> launchAngles = new ArrayList<>();
     private int selectedLaunchAngle = -1;
+    private BlockPos lastLaunchPadCentre;
 
     public NavigationPanelBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
@@ -168,13 +169,19 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         if (target == null) return;
         Direction facing = getBlockState().getValue(AssemblyPanelBlock.FACING).getOpposite();
         BlockPos corner = MultiblockHelper.findCorner(getBlockPos(), facing, level);
+        if (corner == null) return;
+
+        BlockPos launchPadCentre = MultiblockHelper.getLaunchPadCentre(corner, facing);
+        if (lastLaunchPadCentre != null && !lastLaunchPadCentre.equals(launchPadCentre)) clearSolutions();
+        lastLaunchPadCentre = launchPadCentre;
+
         BlockEntity blockEntity = MultiblockHelper.findEdgeBlock(corner, facing, getLevel(), BlockEntities.ASSEMBLY_PANEL.get());
         if (blockEntity == null) return;
         AssemblyPanelBlockEntity assemblyPanel = (AssemblyPanelBlockEntity) blockEntity;
         if (!assemblyPanel.hasAllAssemblies()) return;
 
         if (selectedLaunchAngle == -1) {
-            recalculateSolutions(assemblyPanel);
+            recalculateSolutions(assemblyPanel, launchPadCentre);
         }
     }
 
@@ -257,13 +264,13 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         return i == 0 && itemStack.is(Items.FILLED_MAP);
     }
 
-    private void recalculateSolutions(AssemblyPanelBlockEntity assemblyPanel) {
+    private void recalculateSolutions(AssemblyPanelBlockEntity assemblyPanel, BlockPos launchPadCentre) {
         clearSolutions();
 
         var warheadType = (WarheadType) PartTypes.get(assemblyPanel.getItem(0));
         var chassisType = (ChassisType) PartTypes.get(assemblyPanel.getItem(1));
         var thrusterType = (ThrusterType) PartTypes.get(assemblyPanel.getItem(2));
-        Vector3d start = new Vector3d(getBlockPos().getX(), getBlockPos().getY(), getBlockPos().getZ()).add(.5d, .5d, .5d);
+        Vector3d start = new Vector3d(launchPadCentre.getX(), launchPadCentre.getY(), launchPadCentre.getZ()).add(.5d, .5d, .5d);
         Vector3d end = new Vector3d(target.getX(), target.getY(), target.getZ()).add(.5d, .5d, .5d);
 
         Trajectory trajectory = thrusterType.createTrajectory(level, start, end, warheadType, chassisType, thrusterType, null, this);
