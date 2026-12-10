@@ -30,6 +30,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPanelMenu> {
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/container/navigation_panel.png");
@@ -85,6 +86,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private int graphStartLine, graphTargetX, graphTargetY;
     private double lastFuelPercent = 0;
     private double distanceToTarget = Double.NaN;
+    private double flightTime = Double.NaN;
     private BlockPos lastTargetPos = new BlockPos(0, 0, 0);
     private BlockPos lastLaunchPadCentre = new BlockPos(0, 0, 0);
     private double lastLaunchAngle = 0;
@@ -253,6 +255,20 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
                 0,
                 colour
         );
+        gui.drawString(
+                this.font,
+                new DecimalFormat("#0.00").format(flightTime) + "s",
+                0,
+                this.font.lineHeight,
+                0xFFFFFF
+        );
+        gui.drawString(
+                this.font,
+                new DecimalFormat("#0.00").format(getMenu().getLaunchAngle()) + "°",
+                0,
+                this.font.lineHeight*2,
+                0xFFFFFF
+        );
         gui.pose().popPose();
         gui.pose().popPose();
     }
@@ -330,6 +346,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
 
         hasGraph = false;
         distanceToTarget = Double.NaN;
+        flightTime = Double.NaN;
 
         if (Double.isNaN(launchAngle)) return;
 
@@ -347,17 +364,20 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         );
 
         List<Vector2d> path = new ArrayList<>();
+        var ticks = new AtomicLong();
         AimableTrajectorySolver.Flight flight = AimableTrajectorySolver.simulate(trajectory, launchAngle, position -> {
             double offsetX = position.x - start.x;
             double offsetZ = position.z - start.z;
             double distance = horizontalDistance > 0
                     ? (offsetX * directionX + offsetZ * directionZ) / horizontalDistance
                     : Math.sqrt(offsetX * offsetX + offsetZ * offsetZ);
+            ticks.getAndIncrement();
             path.add(new Vector2d(distance, position.y));
         });
         if (path.isEmpty()) return;
 
         distanceToTarget = flight.miss();
+        flightTime = (double) ticks.get() / 20;
         buildGraph(path, start.y, new Vector2d(horizontalDistance, end.y));
     }
 
