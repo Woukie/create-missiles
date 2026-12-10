@@ -12,6 +12,7 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapDecoration;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.woukie.createmissiles.block.navigationpanel.messages.ClickCycleSolutionMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickFuelMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickMapMessage;
 import net.woukie.createmissiles.registry.Items;
@@ -27,7 +28,7 @@ public class NavigationPanelMenu extends AbstractBasicMenu {
     public NavigationPanelMenu(int id, Inventory playerInventory, Container container, ContainerData containerData, Container assemblyPanelContainer) {
         super(NAVIGATION_PANEL.get(), id, container);
         checkContainerSize(container, 1);
-        checkContainerDataCount(containerData, 17);
+        checkContainerDataCount(containerData, 18);
         this.containerData = containerData;
         this.assemblyPanelContainer = assemblyPanelContainer;
 
@@ -65,7 +66,7 @@ public class NavigationPanelMenu extends AbstractBasicMenu {
     }
 
     public NavigationPanelMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(1), new SimpleContainerData(17), new SimpleContainer(3));
+        this(id, inventory, new SimpleContainer(1), new SimpleContainerData(18), new SimpleContainer(3));
     }
 
     public int getMapCrosshairX() {
@@ -150,13 +151,20 @@ public class NavigationPanelMenu extends AbstractBasicMenu {
         PacketDistributor.sendToServer(new ClickFuelMessage(source.getX(), getSource().getY(), getSource().getZ(), fuelClickZ));
     }
 
-    public float getUpperLaunchAngle() {
-        int combinedBits = (containerData.get(13) << 16) | (containerData.get(14) & 0xFFFF);
-        return Float.intBitsToFloat(combinedBits);
+    public void cycleSolutions() {
+        var source = getSource();
+        PacketDistributor.sendToServer(new ClickCycleSolutionMessage(source.getX(), getSource().getY(), getSource().getZ()));
     }
 
-    public float getLowerLaunchAngle() {
-        int combinedBits = (containerData.get(15) << 16) | (containerData.get(16) & 0xFFFF);
-        return Float.intBitsToFloat(combinedBits);
+    public boolean hasMultipleSolutions() {
+        return containerData.get(17) > 1;
+    }
+
+    public double getLaunchAngle() {
+        long bits = 0;
+        for (int i = 13; i <= 16; i++) {
+            bits = (bits << 16) | (containerData.get(i) & 0xFFFF);
+        }
+        return Double.longBitsToDouble(bits);
     }
 }

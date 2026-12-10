@@ -5,6 +5,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.woukie.createmissiles.CreateMissiles;
 import net.woukie.createmissiles.block.controlpanel.messages.ClickLaunchMessage;
 import net.woukie.createmissiles.block.controlpanel.messages.TriggerBuildParticles;
+import net.woukie.createmissiles.block.navigationpanel.messages.ClickCycleSolutionMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickFuelMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickMapMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.UpdateMapDataMessage;
@@ -20,6 +21,7 @@ public class Packets {
 
         registrar.playToServer(ClickMapMessage.TYPE, ClickMapMessage.STREAM_CODEC, ClickMapMessage::apply);
         registrar.playToServer(ClickFuelMessage.TYPE, ClickFuelMessage.STREAM_CODEC, ClickFuelMessage::apply);
+        registrar.playToServer(ClickCycleSolutionMessage.TYPE, ClickCycleSolutionMessage.STREAM_CODEC, ClickCycleSolutionMessage::apply);
         registrar.playToServer(ClickLaunchMessage.TYPE, ClickLaunchMessage.STREAM_CODEC, ClickLaunchMessage::apply);
         registrar.playToServer(SendDroneMessage.TYPE, SendDroneMessage.STREAM_CODEC, SendDroneMessage::apply);
         registrar.playToClient(ExplodeFireworkMessage.TYPE, ExplodeFireworkMessage.STREAM_CODEC, ExplodeFireworkMessage::apply);

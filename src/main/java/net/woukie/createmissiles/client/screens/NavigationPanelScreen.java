@@ -1,5 +1,6 @@
 package net.woukie.createmissiles.client.screens;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
@@ -13,21 +14,23 @@ import net.minecraft.world.item.MapItem;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.woukie.createmissiles.CreateMissiles;
+import net.woukie.createmissiles.MultiblockHelper;
 import net.woukie.createmissiles.inventory.NavigationPanelMenu;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
+import net.woukie.createmissiles.missiles.trajectories.AimableTrajectorySolver;
 import net.woukie.createmissiles.missiles.trajectories.BallisticTrajectory;
 import net.woukie.createmissiles.registry.PartTypes;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Vector2d;
-import org.joml.Vector2i;
 import org.joml.Vector3d;
 
 import java.text.DecimalFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.function.Consumer;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPanelMenu> {
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/container/navigation_panel.png");
@@ -43,6 +46,8 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final ResourceLocation WHITE_DOT = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/white_dot.png");
     private static final ResourceLocation FUEL_GAUGE = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/fuel_gauge.png");
     private static final ResourceLocation MIN_THRUST_DURATION = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/min_thrust_duration.png");
+    private static final ResourceLocation SOLUTION_BUTTON = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/solution_button.png");
+    private static final ResourceLocation SOLUTION_BUTTON_HOVER = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/solution_button_hover.png");
 
     private static final int mapLeft = 8;
     private static final int mapTop = 16;
@@ -60,6 +65,11 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final int trajectoryHeight = 53;
     private static final int trajectoryPadding = 2;
 
+    private int cycleSolutionsButtonLeft = 92;
+    private int cycleSolutionsButtonTop = 15;
+    private int cycleSolutionsButtonWidth = 12;
+    private int cycleSolutionsButtonHeight = 12;
+
     private double currentMapCrosshairX = 0;
     private double currentMapCrosshairZ = 0;
     private double currentFuel1 = 0;
@@ -69,13 +79,17 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private double maxThrustDuration = 0;
     private double minThrustDuration = 0;
 
-    private final List<Vector2d> positions = new ArrayList<>();
-    private double maxHeight = 256;
+    private static final int graphSize = Math.min(trajectoryWidth, trajectoryHeight) - trajectoryPadding * 2;
+
+    private final boolean[] graphCurve = new boolean[graphSize * graphSize];
+    private boolean hasGraph = false;
+    private int graphStartLine, graphTargetX, graphTargetY;
     private double lastFuelPercent = 0;
-    private double distanceToTarget = 0;
+    private double distanceToTarget = Double.NaN;
+    private double flightTime = Double.NaN;
     private BlockPos lastTargetPos = new BlockPos(0, 0, 0);
-    private Float lastUpperLaunchAngle = null;
-    private Float lastLowerLaunchAngle = null;
+    private BlockPos lastLaunchPadCentre = new BlockPos(0, 0, 0);
+    private double lastLaunchAngle = 0;
 
     public NavigationPanelScreen(NavigationPanelMenu abstractContainerMenu, Inventory inventory, Component component) {
         super(abstractContainerMenu, inventory, component);
@@ -97,15 +111,19 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.blit(BACKGROUND, 0, 0, 0, 0, this.imageWidth, this.imageHeight);
 
         simulateTrajectory();
+        renderSolutionButton(gui, i, j, f);
         renderMap(gui);
         renderFuel(gui);
         renderTrajectory(gui);
-        renderText(gui);
         gui.pose().popPose();
     }
 
     @Override
     public boolean mouseClicked(double x, double z, int i) {
+        if (getMenu().hasMultipleSolutions() && isHovering(cycleSolutionsButtonLeft, cycleSolutionsButtonTop, cycleSolutionsButtonWidth, cycleSolutionsButtonHeight, x, z)) {
+            getMenu().cycleSolutions();
+        }
+
         if (isHovering(mapLeft, mapTop, mapWidth, mapHeight, x, z)) {
             double mapCrosshairX = (x - leftPos - mapLeft) * (128D / mapWidth);
             double mapCrosshairZ = (z - topPos - mapTop) * (128D / mapHeight);
@@ -213,49 +231,23 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
             return;
         }
 
-        if (positions.isEmpty()) return;
+        if (!hasGraph) return;
 
         gui.pose().pushPose();
         gui.pose().translate(trajectoryLeft + trajectoryPadding, trajectoryTop + trajectoryPadding, 0);
 
-        double yBottom = Math.min(target.getY(), source.getY());
-        double yTop = maxHeight;
-        double xStart = 0;
-        double xEnd = Vector3d.distance(target.getX(), 0, target.getZ(), source.getX(), 0, source.getZ());
-
-        int width = trajectoryWidth - trajectoryPadding * 2;
-        int height = trajectoryHeight - trajectoryPadding * 2;
-
-        int xLine = Math.max((int) mapRange(source.getY(), yBottom, yTop, 0, height), 0);
-        if (xLine < height) {
-            gui.hLine(0, width, height - xLine, 0x77FFFFFF);
+        gui.hLine(0, graphSize - 1, graphStartLine, 0x77FFFFFF);
+        for (int i = 0; i < graphCurve.length; i++) {
+            if (!graphCurve[i]) continue;
+            int x = i % graphSize, y = i / graphSize;
+            gui.fill(x, y, x + 1, y + 1, 0xFFFFFFFF);
         }
-        gui.vLine(0, 0, height, 0x77FFFFFF);
-
-
-        Vector2i lastPixelPos = null;
-        for (int i = 0; i < width; i++) {
-            Vector2d currentPos = positions.get(i * positions.size() / width);
-            Vector2i currentPixelPos = new Vector2i(
-                    (int) mapRange(currentPos.x, xStart, xEnd, 0, width),
-                    (int) mapRange(currentPos.y, yBottom, yTop, 0, height)
-            );
-
-            if (lastPixelPos != null) {
-                traverseLine(currentPixelPos, lastPixelPos, interpPos -> {
-                    Vector2i p = new Vector2i((int) interpPos.x, (int) interpPos.y);
-                    if (p.y < 0 || p.y > height || p.x < 0 || p.x > width) return;
-                    gui.hLine(p.x, p.x, height - p.y, 0xFFFFFFFF);
-                });
-            }
-
-            lastPixelPos = currentPixelPos;
-        }
+        gui.fill(graphTargetX - 1, graphTargetY - 1, graphTargetX + 2, graphTargetY + 2, 0xFF00FF00);
 
         gui.pose().pushPose();
         gui.pose().scale(0.5f, 0.5f, 1);
         float redness = -(float) Math.pow(-(distanceToTarget / 10 + 1), -1);
-        int colour = FastColor.ARGB32.lerp(redness, 0xFF0000, 0xFFFFFF);
+        int colour = FastColor.ARGB32.lerp(redness, 0xFF0000, 0x00FF00);
         gui.drawString(
                 this.font,
                 new DecimalFormat("#0.00").format(distanceToTarget) + "m",
@@ -263,35 +255,25 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
                 0,
                 colour
         );
-        gui.pose().popPose();
-        gui.pose().popPose();
-    }
-
-    private void renderText(GuiGraphics gui) {
-        gui.pose().pushPose();
-        float scale = 0.5f;
-        gui.pose().scale(scale, scale, scale);
-        String textTime = Double.toString(maxThrustDuration);
-        int paddingX = 3;
         gui.drawString(
                 this.font,
-                textTime,
-                (int)((fuelLeft - this.font.width(textTime) - paddingX) / scale),
-                (int)((fuelTop - 2) / scale),
-                0x000000,
-                false
+                new DecimalFormat("#0.00").format(flightTime) + "s",
+                0,
+                this.font.lineHeight,
+                0xFFFFFF
         );
-        String textDeltaT = "Δt";
         gui.drawString(
                 this.font,
-                textDeltaT,
-                (int)((fuelLeft - this.font.width(textDeltaT) - paddingX) / scale),
-                (int)((fuelTop + fuelHeight - 2) / scale),
-                0x000000,
-                false);
+                new DecimalFormat("#0.00").format(getMenu().getLaunchAngle()) + "°",
+                0,
+                this.font.lineHeight*2,
+                0xFFFFFF
+        );
+        gui.pose().popPose();
         gui.pose().popPose();
     }
 
+    // TODO: draw burn duration under gauge, over gauge when not enough room
     private void renderFuel(GuiGraphics gui) {
         currentFuel1 += (getMenu().getFuelPercent() - currentFuel2) * 0.1;
         currentFuel2 += (currentFuel1 - currentFuel2) * 0.1;
@@ -313,94 +295,126 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.pose().popPose();
     }
 
+    private void renderSolutionButton(GuiGraphics guiGraphics, int i, int j, float f) {
+        if (getMenu().hasMultipleSolutions()) {
+            PoseStack poseStack = guiGraphics.pose();
+            poseStack.pushPose();
+            ResourceLocation resource = isHovering(cycleSolutionsButtonLeft, cycleSolutionsButtonTop, cycleSolutionsButtonWidth, cycleSolutionsButtonHeight, i, j) ? SOLUTION_BUTTON_HOVER : SOLUTION_BUTTON;
+            guiGraphics.blit(
+                    resource,
+                    cycleSolutionsButtonLeft, cycleSolutionsButtonTop,
+                    0, 0,
+                    cycleSolutionsButtonWidth, cycleSolutionsButtonHeight,
+                    cycleSolutionsButtonWidth, cycleSolutionsButtonHeight
+            );
+            poseStack.popPose();
+        }
+    }
+
     private void simulateTrajectory() {
+        assert minecraft != null && minecraft.level != null;
         BlockPos target = getMenu().getTarget();
-        if (target == null) {
-            distanceToTarget = 0;
-            positions.clear();
+        BlockPos launchPadCentre = MultiblockHelper.findLaunchPadCentre(getMenu().getSource(), minecraft.level);
+        if (target == null || launchPadCentre == null) {
+            distanceToTarget = Double.NaN;
+            hasGraph = false;
             return;
         }
-
-        if (target.equals(lastTargetPos) &&
-                lastFuelPercent == getMenu().getFuelPercent() &&
-                lastUpperLaunchAngle == getMenu().getUpperLaunchAngle() &&
-                lastLowerLaunchAngle == getMenu().getLowerLaunchAngle()
-        ) return;
-        lastTargetPos = getMenu().getTarget();
-        lastFuelPercent = getMenu().getFuelPercent();
-        lastUpperLaunchAngle = getMenu().getUpperLaunchAngle();
-        lastLowerLaunchAngle = getMenu().getLowerLaunchAngle();
 
         WarheadType warheadType = (WarheadType) PartTypes.get(getMenu().getWarhead());
         ChassisType chassisType = (ChassisType) PartTypes.get(getMenu().getChassis());
         ThrusterType thrusterType = (ThrusterType) PartTypes.get(getMenu().getThruster());
-        if (warheadType == null || chassisType == null || thrusterType == null) return;
+        if (warheadType == null || chassisType == null || thrusterType == null) {
+            hasGraph = false;
+            distanceToTarget = Double.NaN;
+            return;
+        }
+
+        double launchAngle = getMenu().getLaunchAngle();
+        if (hasGraph &&
+                target.equals(lastTargetPos) &&
+                launchPadCentre.equals(lastLaunchPadCentre) &&
+                lastFuelPercent == getMenu().getFuelPercent() &&
+                Double.compare(lastLaunchAngle, launchAngle) == 0
+        ) return;
+        lastTargetPos = target;
+        lastLaunchPadCentre = launchPadCentre;
+        lastFuelPercent = getMenu().getFuelPercent();
+        lastLaunchAngle = launchAngle;
 
         maxThrustDuration = chassisType.getFuelCapacity() / thrusterType.getBurnRate();
 
-        BlockPos source = getMenu().getSource();
-        Vector3d start = new Vector3d(source.getX(), source.getY(), source.getZ()).add(.5, .5, .5);
-        Vector3d end = new Vector3d(target.getX(), target.getY(), target.getZ()).add(.5, .5, .5);
-        float launchAngle = (getMenu().getLowerLaunchAngle() + getMenu().getUpperLaunchAngle()) / 2;
+        hasGraph = false;
+        distanceToTarget = Double.NaN;
+        flightTime = Double.NaN;
 
-        positions.clear();
-        BallisticTrajectory simulatedTrajectory = new BallisticTrajectory(
-                new Vector3d(start),
-                new Vector3d(end),
-                warheadType,
-                chassisType,
-                thrusterType,
+        if (Double.isNaN(launchAngle)) return;
+
+        Vector3d start = new Vector3d(launchPadCentre.getX(), launchPadCentre.getY(), launchPadCentre.getZ()).add(.5, .5, .5);
+        Vector3d end = new Vector3d(target.getX(), target.getY(), target.getZ()).add(.5, .5, .5);
+        double directionX = end.x - start.x;
+        double directionZ = end.z - start.z;
+        double horizontalDistance = Math.sqrt(directionX * directionX + directionZ * directionZ);
+
+        BallisticTrajectory trajectory = new BallisticTrajectory(
+                start, end,
+                warheadType, chassisType, thrusterType,
                 launchAngle,
                 getMenu().getFuelPercent()
         );
 
-        double minDistance = Double.POSITIVE_INFINITY;
-        double previousDistance = Double.POSITIVE_INFINITY;
-        while (true) {
-            Vector3d currentPosition = new Vector3d(simulatedTrajectory.getPosition());
-            if (Double.isNaN(currentPosition.x)) break;
-            Vector2d currentPosition2D = new Vector2d(new Vector2d(currentPosition.x, currentPosition.z).distance(new Vector2d(start.x, start.z)), currentPosition.y);
-            positions.add(currentPosition2D);
+        List<Vector2d> path = new ArrayList<>();
+        var ticks = new AtomicLong();
+        AimableTrajectorySolver.Flight flight = AimableTrajectorySolver.simulate(trajectory, launchAngle, position -> {
+            double offsetX = position.x - start.x;
+            double offsetZ = position.z - start.z;
+            double distance = horizontalDistance > 0
+                    ? (offsetX * directionX + offsetZ * directionZ) / horizontalDistance
+                    : Math.sqrt(offsetX * offsetX + offsetZ * offsetZ);
+            ticks.getAndIncrement();
+            path.add(new Vector2d(distance, position.y));
+        });
+        if (path.isEmpty()) return;
 
-            double currentDistance = end.distance(currentPosition);
-            minDistance = Math.min(minDistance, currentDistance);
-            boolean descending = simulatedTrajectory.getVelocity().y < 0;
-            if (descending && currentDistance > previousDistance) break;
-            previousDistance = currentDistance;
-            simulatedTrajectory.tick();
-        }
-        distanceToTarget = minDistance;
-
-        BallisticTrajectory maxFuelSimulatedTrajectory = new BallisticTrajectory(
-                new Vector3d(start),
-                new Vector3d(end),
-                warheadType,
-                chassisType,
-                thrusterType,
-                launchAngle,
-                1
-        );
-
-        while (!(maxFuelSimulatedTrajectory.getVelocity().y < 0)) {
-            maxHeight = maxFuelSimulatedTrajectory.getPosition().y;
-            if (Double.isNaN(maxHeight)) break;
-            maxFuelSimulatedTrajectory.tick();
-        }
+        distanceToTarget = flight.miss();
+        flightTime = (double) ticks.get() / 20;
+        buildGraph(path, start.y, new Vector2d(horizontalDistance, end.y));
     }
 
-    private void traverseLine(Vector2i startI, Vector2i endI, Consumer<Vector2d> callback) {
-        Vector2d start = new Vector2d(startI.x, startI.y);
-        Vector2d end = new Vector2d(endI.x, endI.y);
-        Vector2d currentPos = new Vector2d(start);
-        Vector2d increment = new Vector2d(end).sub(start).normalize();
-        double distanceSqr = currentPos.distanceSquared(end);
-        while (currentPos.distanceSquared(start) < distanceSqr) {
-            callback.accept(new Vector2d(currentPos));
-            currentPos.add(increment);
+    private void buildGraph(List<Vector2d> path, double startY, Vector2d target) {
+        Vector2d apex = path.getFirst();
+        for (Vector2d point : path) {
+            if (point.y > apex.y) apex = point;
         }
-    }
 
-    private double mapRange(double value, double oldMin, double oldMax, double newMin, double nawMax) {
-        return newMin + (value - oldMin) * (nawMax - newMin) / (oldMax - oldMin);
+        double left = 0;
+        double bottom = Math.min(startY, target.y);
+        double right = Math.max(target.x, apex.x);
+        double top = Math.max(apex.y, target.y);
+        double span = Math.max(Math.max(right - left, top - bottom), 1);
+        double scale = (graphSize - 1) / span;
+
+        Arrays.fill(graphCurve, false);
+        double lastX = (path.getFirst().x - left) * scale;
+        double lastY = (graphSize - 1) - (path.getFirst().y - bottom) * scale;
+        for (Vector2d point : path) {
+            double x = (point.x - left) * scale;
+            double y = (graphSize - 1) - (point.y - bottom) * scale;
+            int steps = (int) Math.ceil(Math.max(Math.abs(x - lastX), Math.abs(y - lastY)));
+            for (int i = 0; i <= steps; i++) {
+                double t = steps == 0 ? 1 : (double) i / steps;
+                int pixelX = (int) Math.round(lastX + (x - lastX) * t);
+                int pixelY = (int) Math.round(lastY + (y - lastY) * t);
+                if (pixelX < 0 || pixelX >= graphSize || pixelY < 0 || pixelY >= graphSize) continue;
+                graphCurve[pixelY * graphSize + pixelX] = true;
+            }
+            lastX = x;
+            lastY = y;
+        }
+
+        graphStartLine = (int) Math.round((graphSize - 1) - (startY - bottom) * scale);
+        graphTargetX = (int) Math.round((target.x - left) * scale);
+        graphTargetY = (int) Math.round((graphSize - 1) - (target.y - bottom) * scale);
+        hasGraph = true;
     }
 }
