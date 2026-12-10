@@ -21,6 +21,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     public final double dragCoefficient = 0.03;
     public final int turnTicks = 10;
     public final double tickSpeed = 20;
+    public final double tickLength = 1 / tickSpeed;
     protected Vector3d velocity;
     protected Vector3d rotation;
 
@@ -37,7 +38,6 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     public void tick() {
         super.tick();
 
-        double tickLength = 1 / tickSpeed;
         double elapsedTime = this.tick * tickLength;
 
         if (launchDirection == null) {
@@ -67,6 +67,14 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
 
     private double getBurnTime() {
         return thrustDurationPercent * chassisType.getFuelCapacity() / thrusterType.getBurnRate();
+    }
+
+    public boolean isBurning() {
+        return this.tick * tickLength < getBurnTime();
+    }
+
+    public boolean wasBurning() {
+        return (this.tick - 1) * tickLength < getBurnTime();
     }
 
     //    Called when launching a missile from the control panel, and when simulating (next constructor)

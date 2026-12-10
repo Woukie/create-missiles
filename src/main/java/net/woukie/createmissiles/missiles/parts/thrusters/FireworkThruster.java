@@ -1,5 +1,6 @@
 package net.woukie.createmissiles.missiles.parts.thrusters;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -28,9 +29,22 @@ public class FireworkThruster extends ThrusterType {
     @Override
     public void onTick(Trajectory trajectory, MinecraftServer server) {
         super.onTick(trajectory, server);
-        var p = trajectory.getPosition();
         ServerLevel level = server.getLevel(trajectory.getLevelKey());
-        if (level != null) level.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 5, 0.1, 0, 0, 0);
+        var p = trajectory.getPosition();
+        if (level == null || !level.isLoaded(new BlockPos((int)p.x, (int)p.y, (int)p.z))) return;
+
+        if (trajectory instanceof BallisticTrajectory ballisticTrajectory) {
+            var burning = ballisticTrajectory.isBurning();
+            if (burning || ballisticTrajectory.wasBurning()) {
+                if (!burning) {
+                    level.sendParticles(ParticleTypes.FLASH, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+                    level.sendParticles(ParticleTypes.POOF, p.x, p.y, p.z, 12, 1, 0, 0, 0.1);
+                }
+                level.sendParticles(ParticleTypes.CLOUD, p.x, p.y, p.z, 5, 0.1, 0, 0, 0);
+            } else {
+                level.sendParticles(ParticleTypes.SMOKE, p.x, p.y, p.z, 1, 0.04, 0, 0, 0);
+            }
+        }
     }
 
     @Override
