@@ -202,12 +202,14 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         this.mapCrosshairZ = compoundTag.getDouble("MapCrosshairZ");
         this.thrustDurationPercent = compoundTag.getFloat("FuelPercent");
 
+        launchAngles.clear();
         if (compoundTag.contains("LaunchAngles")) {
             var angles = compoundTag.getCompound("LaunchAngles");
-            launchAngles = angles.getAllKeys().stream().map(angles::getDouble).toList();
+            for (int i = 0; angles.contains("" + i); i++) launchAngles.add(angles.getDouble("" + i));
         }
 
-        this.selectedLaunchAngle = compoundTag.contains("SelectedLaunchAngle") ? compoundTag.getInt("SelectedLaunchAngle") : 0;
+        this.selectedLaunchAngle = compoundTag.contains("SelectedLaunchAngle") ? compoundTag.getInt("SelectedLaunchAngle") : -1;
+        if (selectedLaunchAngle >= launchAngles.size()) selectedLaunchAngle = -1;
     }
 
     @Override
