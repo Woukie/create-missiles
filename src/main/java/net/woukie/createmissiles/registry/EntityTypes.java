@@ -17,7 +17,7 @@ public class EntityTypes {
 
     public static final DeferredHolder<EntityType<?>, EntityType<MissileEntity>> MISSILE = ENTITY_TYPES.register(
             "missile_entity",
-            () -> EntityType.Builder.of(MissileEntity::new, MobCategory.MISC).noSummon().fireImmune().sized(1.5F, 5F).clientTrackingRange(32).build(ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "missile_entity").toString())
+            () -> EntityType.Builder.of(MissileEntity::new, MobCategory.MISC).noSummon().fireImmune().sized(1.5F, 5F).clientTrackingRange(32).updateInterval(1).build(ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "missile_entity").toString())
     );
     public static final DeferredHolder<EntityType<?>, EntityType<FlamingballEntity>> FLAMINGBALL = ENTITY_TYPES.register(
             "flamingball",
