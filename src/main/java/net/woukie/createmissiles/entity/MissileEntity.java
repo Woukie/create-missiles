@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.woukie.createmissiles.missiles.parts.MissilePartType;
 
 public class MissileEntity extends Entity {
@@ -31,6 +32,8 @@ public class MissileEntity extends Entity {
 
 //    Used by spyglass achievement
     private boolean flying = false;
+
+    private Vec3 lerp;
 
     public MissileEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -67,6 +70,39 @@ public class MissileEntity extends Entity {
     public void load(CompoundTag compoundTag) {
         super.load(compoundTag);
         this.flying = compoundTag.getBoolean("Flying");
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!level().isClientSide) return;
+
+        if (lerp != null) {
+            setPos(lerp);
+            lerp = null;
+        } else {
+            setPos(position().add(getDeltaMovement()));
+        }
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        lerp = new Vec3(x, y, z);
+    }
+
+    @Override
+    public double lerpTargetX() {
+        return lerp != null ? lerp.x : getX();
+    }
+
+    @Override
+    public double lerpTargetY() {
+        return lerp != null ? lerp.y : getY();
+    }
+
+    @Override
+    public double lerpTargetZ() {
+        return lerp != null ? lerp.z : getZ();
     }
 
     @Override
