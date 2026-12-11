@@ -132,6 +132,7 @@ public abstract class Trajectory {
         if (entity == null) return;
         var p = this.getPosition();
         entity.setPos(p.x, p.y, p.z);
+        entity.setDeltaMovement(p.x - lastPosition.x, p.y - lastPosition.y, p.z - lastPosition.z);
         entity.setWarheadBuildPercent(100);
         entity.setChassisBuildPercent(100);
         entity.setThrusterBuildPercent(100);
