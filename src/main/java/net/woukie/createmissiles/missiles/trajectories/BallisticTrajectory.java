@@ -23,7 +23,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     public final double tickSpeed = 20;
     public final double tickLength = 1 / tickSpeed;
     protected Vector3d velocity;
-    protected Vector3d rotation;
+    protected double pitch;
 
     private double thrust;
     private double thrustDurationPercent;
@@ -31,7 +31,6 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     private Vector3d launchDirection;
     protected double launchAngle;
 
-    //    Reused every tick, the solver ticks thousands of these
     private final Vector3d acceleration = new Vector3d();
 
     @Override
@@ -42,6 +41,10 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
 
         if (launchDirection == null) {
             launchDirection = new Vector3d(0, 0, 0);
+        }
+
+        if (tick <= turnTicks && elapsedTime < getBurnTime()) {
+            pitch = Mth.clampedLerp(90, launchAngle, (double) tick / (double) turnTicks);
         }
 
         updateAcceleration(elapsedTime);
@@ -58,11 +61,11 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         acceleration.set(velocity).mul(-dragCoefficient * velocity.length() / totalMass).add(gravity);
 
         if (elapsedTime < burnTime) {
-            double angle = Math.toRadians(Mth.clampedLerp(90, launchAngle, (double) tick / (double) turnTicks));
-            double forceHorizontal = thrust * Math.cos(angle) / totalMass;
+            double pitchRadians = Math.toRadians(pitch);
+            double forceHorizontal = thrust * Math.cos(pitchRadians) / totalMass;
             acceleration.add(
                     launchDirection.x * forceHorizontal,
-                    thrust * Math.sin(angle) / totalMass,
+                    thrust * Math.sin(pitchRadians) / totalMass,
                     launchDirection.z * forceHorizontal
             );
         }
@@ -84,7 +87,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     public BallisticTrajectory(@Nullable Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, @Nullable Container container, double thrustDurationPercent) {
         super(level != null ? level.dimension() : null, start, target, warheadType, chassisType, thrusterType, container);
         this.velocity = new Vector3d(0, 0, 0);
-        this.rotation = new Vector3d(0, 0, 0);
+        this.pitch = 90;
         this.thrust = thrusterType.getThrust();
         this.thrustDurationPercent = thrustDurationPercent;
         this.mass = thrusterType.getMass() + chassisType.getMass() + warheadType.getMass();
@@ -103,15 +106,23 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     public BallisticTrajectory(CompoundTag data, MinecraftServer server) {
         super(data, server);
         this.velocity = new Vector3d(data.getDouble("VelocityX"), data.getDouble("VelocityY"), data.getDouble("VelocityZ"));
-        this.rotation = new Vector3d(data.getDouble("RotationX"), data.getDouble("RotationY"), data.getDouble("RotationZ"));
         this.thrust = data.getDouble("Thrust");
         this.thrustDurationPercent = data.getDouble("ThrustDurationPercent");
         this.mass = data.getDouble("Mass");
         this.launchDirection = new Vector3d(data.getDouble("LaunchDirectionX"), data.getDouble("LaunchDirectionY"), data.getDouble("LaunchDirectionZ"));
+
 //        Pre physics update compatibility
         this.launchAngle = data.contains("LaunchAngle")
                 ? data.getDouble("LaunchAngle")
                 : (data.getDouble("UpperLaunchAngle") + data.getDouble("LowerLaunchAngle")) / 2;
+        if (data.contains("Pitch")) {
+            this.pitch = data.getDouble("Pitch");
+        } else {
+            Vector3d direction = new Quaterniond()
+                    .rotationZYX(data.getDouble("RotationZ"), data.getDouble("RotationY"), data.getDouble("RotationX"))
+                    .transform(new Vector3d(0, 1, 0));
+            this.pitch = Math.toDegrees(Math.atan2(direction.y, direction.x * launchDirection.x + direction.z * launchDirection.z));
+        }
     }
 
     //    Called when serializing a trajectory when exiting the world
@@ -121,9 +132,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         superData.putDouble("VelocityX", velocity.x);
         superData.putDouble("VelocityY", velocity.y);
         superData.putDouble("VelocityZ", velocity.z);
-        superData.putDouble("RotationX", rotation.x);
-        superData.putDouble("RotationY", rotation.y);
-        superData.putDouble("RotationZ", rotation.z);
+        superData.putDouble("Pitch", pitch);
         superData.putDouble("Thrust", thrust);
         superData.putDouble("ThrustDurationPercent", thrustDurationPercent);
         superData.putDouble("Mass", mass);
@@ -139,12 +148,9 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         super.updateEntityModel(entity);
         if (entity == null) return;
 
-        if (velocity.lengthSquared() > 0) {
-            Vector3d direction = new Vector3d(velocity).normalize();
-            Quaterniond q = new Quaterniond().rotateTo(new Vector3d(0, 1, 0), direction);
-            q.getEulerAnglesZYX(rotation);
-        }
-
+        double angle = Math.toRadians(pitch);
+        Vector3d direction = new Vector3d(launchDirection.x * Math.cos(angle), Math.sin(angle), launchDirection.z * Math.cos(angle));
+        Vector3d rotation = new Quaterniond().rotateTo(new Vector3d(0, 1, 0), direction).getEulerAnglesZYX(new Vector3d());
         entity.setRotation(new Rotations((float) rotation.x, (float) rotation.y, (float) rotation.z));
     }
 
