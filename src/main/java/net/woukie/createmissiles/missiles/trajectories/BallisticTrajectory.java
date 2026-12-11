@@ -18,7 +18,7 @@ import java.lang.Math;
 
 public class BallisticTrajectory extends Trajectory implements AimableTrajectory {
     public final Vector3d gravity = new Vector3d(0, -9.81, 0);
-    public final double dragCoefficient = 0.03;
+    public final double dragCoefficient = 0.006;
     public final int turnTicks = 10;
     public final double tickSpeed = 20;
     public final double tickLength = 1 / tickSpeed;
