@@ -54,10 +54,11 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final int mapWidth = 54;
     private static final int mapHeight = 54;
 
-    private static final int fuelLeft = 106;
-    private static final int fuelTop = 16;
-    private static final int fuelWidth = 5;
-    private static final int fuelHeight = 54;
+    private static final int fuelLeft = 110;
+    private static final int fuelTop = 23;
+    private static final int fuelWidth = 1;
+    private static final int fuelHeight = 47;
+    private static final int fuelClickMargin = 1;
 
     private static final int trajectoryLeft = 114;
     private static final int trajectoryTop = 16;
@@ -65,10 +66,10 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final int trajectoryHeight = 53;
     private static final int trajectoryPadding = 2;
 
-    private int cycleSolutionsButtonLeft = 92;
-    private int cycleSolutionsButtonTop = 15;
-    private int cycleSolutionsButtonWidth = 12;
-    private int cycleSolutionsButtonHeight = 12;
+    private int cycleSolutionsButtonLeft = 157;
+    private int cycleSolutionsButtonTop = 17;
+    private int cycleSolutionsButtonWidth = 10;
+    private int cycleSolutionsButtonHeight = 10;
 
     private double currentMapCrosshairX = 0;
     private double currentMapCrosshairZ = 0;
@@ -139,7 +140,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
             getMenu().clickMap(mapCrosshairX, mapCrosshairZ);
         }
 
-        if (isHovering(fuelLeft, fuelTop, fuelWidth, fuelHeight, x, z)) {
+        if (isHovering(fuelLeft - fuelClickMargin, fuelTop - fuelClickMargin, fuelWidth + 2 * fuelClickMargin, fuelHeight + 2 * fuelClickMargin, x, z)) {
             double fuelClickZ = z - topPos - fuelTop;
             getMenu().clickFuel((float) (1 - fuelClickZ / fuelHeight));
         }
@@ -278,20 +279,13 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         currentFuel1 += (getMenu().getFuelPercent() - currentFuel2) * 0.1;
         currentFuel2 += (currentFuel1 - currentFuel2) * 0.1;
 
-//        currentMinThrustDuration1 += (minThrustDuration - currentMinThrustDuration2) * 0.1;
-//        currentMinThrustDuration2 += (currentMinThrustDuration1 - currentMinThrustDuration2) * 0.1;
-
         int barHeight = fuelHeight - (int)(currentFuel2 * fuelHeight);
-        barHeight = Math.min(Math.max(barHeight, 1), fuelHeight);
-
-//        int barHeightThrust = fuelHeight - (int)(currentMinThrustDuration2 * fuelHeight);
-//        barHeightThrust = Math.min(Math.max(barHeightThrust, 0), fuelHeight);
+        barHeight = Math.clamp(barHeight, 1, fuelHeight);
 
         gui.pose().pushPose();
         gui.pose().translate(fuelLeft, fuelTop, 0);
         gui.blit(FUEL, 0, barHeight, 0, 0, barHeight, fuelWidth, fuelHeight - barHeight, fuelWidth, barHeight);
-        gui.blit(FUEL_GAUGE, -2, barHeight - 3, 1, 0, 0, 9, 5, 9, 5);
-//        gui.blit(MIN_THRUST_DURATION, -7, barHeightThrust - 2, 1, 0, 0, 5, 6, 5, 6);
+        gui.blit(MIN_THRUST_DURATION, -2, barHeight - 2, 0, 0, 0, 3, 3, 3, 3);
         gui.pose().popPose();
     }
 
