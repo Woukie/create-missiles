@@ -54,22 +54,22 @@ public class FireworkThruster extends ThrusterType {
 
     @Override
     public float getThrust() {
-        return 825f;
+        return 7200f;
     }
 
     @Override
     public float getBurnRate() {
-        return 15f;
+        return 0.0018f;
     }
 
     @Override
     public float getFuelDensity() {
-        return 1;
+        return 1770f;
     }
 
     @Override
     public float getMass() {
-        return 5f;
+        return 10f;
     }
 
     @Override

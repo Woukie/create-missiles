@@ -33,7 +33,7 @@ import java.util.List;
 public class FireworkWarhead extends WarheadType {
     @Override
     public float getMass() {
-        return 7.5f;
+        return 9f;
     }
 
     @Override

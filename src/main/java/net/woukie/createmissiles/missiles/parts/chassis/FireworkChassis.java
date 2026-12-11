@@ -8,12 +8,12 @@ import net.woukie.createmissiles.missiles.parts.ChassisType;
 public class FireworkChassis extends ChassisType {
     @Override
     public float getFuelCapacity() {
-        return 15;
+        return 0.0045f;
     }
 
     @Override
     public float getMass() {
-        return 10;
+        return 18f;
     }
 
     @Override
