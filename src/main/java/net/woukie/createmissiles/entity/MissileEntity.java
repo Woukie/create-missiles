@@ -11,6 +11,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.woukie.createmissiles.missiles.parts.MissilePartType;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class MissileEntity extends Entity {
     private static final EntityDataAccessor<String> WARHEAD_TYPE =
@@ -34,6 +36,10 @@ public class MissileEntity extends Entity {
     private boolean flying = false;
 
     private Vec3 lerp;
+
+    private final Quaternionf prevOrientation = new Quaternionf();
+    private final Quaternionf orientation = new Quaternionf();
+    private boolean orientationInitialised = false;
 
     public MissileEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -83,6 +89,14 @@ public class MissileEntity extends Entity {
         } else {
             setPos(position().add(getDeltaMovement()));
         }
+
+        Rotations rotation = getRotation();
+        prevOrientation.set(orientation);
+        orientation.rotationZYX(rotation.getZ(), rotation.getY(), rotation.getX());
+        if (!orientationInitialised) {
+            prevOrientation.set(orientation);
+            orientationInitialised = true;
+        }
     }
 
     @Override
@@ -103,6 +117,14 @@ public class MissileEntity extends Entity {
     @Override
     public double lerpTargetZ() {
         return lerp != null ? lerp.z : getZ();
+    }
+
+    public Vector3f getRenderRotation(float partialTick) {
+        if (!orientationInitialised) {
+            Rotations rotation = getRotation();
+            return new Vector3f(rotation.getX(), rotation.getY(), rotation.getZ());
+        }
+        return prevOrientation.slerp(orientation, partialTick, new Quaternionf()).getEulerAnglesZYX(new Vector3f());
     }
 
     @Override
