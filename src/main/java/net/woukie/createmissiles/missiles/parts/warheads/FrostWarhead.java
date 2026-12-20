@@ -27,6 +27,16 @@ public class FrostWarhead extends WarheadType {
     }
 
     @Override
+    public float getNoseDragCoefficient() {
+        return 1f;
+    }
+
+    @Override
+    public float getLength() {
+        return 1f;
+    }
+
+    @Override
     public void onDetonate(Vec3 hitPosition, Trajectory trajectory, MinecraftServer server) {
         var level = server.getLevel(trajectory.getLevelKey());
         if (level == null) return;

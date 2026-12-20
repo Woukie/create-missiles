@@ -24,6 +24,16 @@ public class ExcavatorWarhead extends WarheadType {
     }
 
     @Override
+    public float getNoseDragCoefficient() {
+        return 1f;
+    }
+
+    @Override
+    public float getLength() {
+        return 1f;
+    }
+
+    @Override
     public CompoundTag saveTo(Container container, CompoundTag data) {
         data.putInt("Charges", getInitialCharges());
         data.putDouble("DetonationGap", 0);

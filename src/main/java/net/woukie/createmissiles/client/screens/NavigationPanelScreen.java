@@ -336,7 +336,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         lastFuelPercent = getMenu().getFuelPercent();
         lastLaunchAngle = launchAngle;
 
-        maxThrustDuration = chassisType.getFuelCapacity() / thrusterType.getBurnRate();
+        maxThrustDuration = chassisType.getFuelCapacity() / thrusterType.getVolumetricFlowRate();
 
         hasGraph = false;
         distanceToTarget = Double.NaN;
@@ -354,7 +354,8 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
                 start, end,
                 warheadType, chassisType, thrusterType,
                 launchAngle,
-                getMenu().getFuelPercent()
+                getMenu().getFuelPercent(),
+                0, 0, 0
         );
 
         List<Vector2d> path = new ArrayList<>();

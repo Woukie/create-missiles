@@ -36,7 +36,7 @@ public class FrozenThruster extends ThrusterType {
 
     @Override
     public Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, Container container, NavigationPanelBlockEntity navPanel) {
-        return new BallisticTrajectory(level, start, target, warheadType, chassisType, thrusterType, container, navPanel.getThrustDurationPercent());
+        return new BallisticTrajectory(level, start, target, warheadType, chassisType, thrusterType, container, navPanel.getThrustDurationPercent(), 0, 0, 0);
     }
 
     @Override
@@ -45,18 +45,28 @@ public class FrozenThruster extends ThrusterType {
     }
 
     @Override
-    public float getBurnRate() {
+    public float getSpecificImpulse() {
         return 15f;
     }
 
     @Override
-    public float getFuelDensity() {
+    public float getPropellantDensity() {
         return 1;
     }
 
     @Override
     public float getMass() {
         return 19f;
+    }
+
+    @Override
+    public float getFinSize() {
+        return 1f;
+    }
+
+    @Override
+    public float getLength() {
+        return 1f;
     }
 
     @Override

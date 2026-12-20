@@ -1,6 +1,8 @@
 package net.woukie.createmissiles.missiles.parts;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
@@ -20,6 +22,16 @@ public abstract class WarheadType extends MissilePartType {
     @Override
     public int getEndSlot() {
         return 32;
+    }
+
+    public abstract float getNoseDragCoefficient();
+
+    @Override
+    public void registerJEIStats(MutableComponent component) {
+        super.registerJEIStats(component);
+        // TODO: Make this pretty ('pointed', 'conical', 'blunt' or whatever)
+        component.append(Component.translatable("description.jei.createmissiles.generic.nose_drag_coefficient", Float.toString(getNoseDragCoefficient())));
+        component.append("\n");
     }
 
     @Override

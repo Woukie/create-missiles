@@ -17,6 +17,11 @@ public class FireworkChassis extends ChassisType {
     }
 
     @Override
+    public float getLength() {
+        return 1f;
+    }
+
+    @Override
     public ResourceLocation getResourceLocation() {
         return ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "firework_chassis");
     }

@@ -17,6 +17,11 @@ public class FrostChassis extends ChassisType {
     }
 
     @Override
+    public float getLength() {
+        return 1f;
+    }
+
+    @Override
     public ResourceLocation getResourceLocation() {
         return ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "frost_chassis");
     }
