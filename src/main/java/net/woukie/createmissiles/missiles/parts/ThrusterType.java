@@ -14,6 +14,8 @@ import net.woukie.createmissiles.missiles.Trajectory;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
+import static net.woukie.createmissiles.missiles.trajectories.BallisticTrajectory.STANDARD_GRAVITY;
+
 public abstract class ThrusterType extends MissilePartType {
     @Override
     public int getStartSlot() {
@@ -33,8 +35,6 @@ public abstract class ThrusterType extends MissilePartType {
     public abstract float getSpecificImpulse();
     public abstract float getPropellantDensity();
     public abstract float getFinSize();
-
-    public static final double STANDARD_GRAVITY = 9.80665;
 
     public double getVolumetricFlowRate() {
         return getThrust() / (getSpecificImpulse() * STANDARD_GRAVITY) / getPropellantDensity();
