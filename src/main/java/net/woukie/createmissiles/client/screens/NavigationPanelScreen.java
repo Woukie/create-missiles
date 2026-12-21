@@ -46,8 +46,13 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final ResourceLocation WHITE_DOT = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/white_dot.png");
     private static final ResourceLocation FUEL_GAUGE = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/fuel_gauge.png");
     private static final ResourceLocation MIN_THRUST_DURATION = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/min_thrust_duration.png");
+
     private static final ResourceLocation SOLUTION_BUTTON = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/solution_button.png");
     private static final ResourceLocation SOLUTION_BUTTON_HOVER = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/solution_button_hover.png");
+    private static final ResourceLocation TRAJECTORY_SETTINGS_BUTTON = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/trajectory_settings_button.png");
+    private static final ResourceLocation TRAJECTORY_SETTINGS_BUTTON_HOVER = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/trajectory_settings_button_hover.png");
+    private static final ResourceLocation LAUNCH_SETTINGS_BUTTON = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/launch_settings_button.png");
+    private static final ResourceLocation LAUNCH_SETTINGS_BUTTON_HOVER = ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "textures/gui/sprites/container/launch_settings_button_hover.png");
 
     private static final int mapLeft = 8;
     private static final int mapTop = 16;
@@ -66,7 +71,12 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final int trajectoryHeight = 53;
     private static final int trajectoryPadding = 2;
 
-    private int cycleSolutionsButtonLeft = 157;
+    private int cyclePageButtonLeft = 157;
+    private int cyclePageButtonTop = 17;
+    private int cyclePageButtonWidth = 10;
+    private int cyclePageButtonHeight = 10;
+
+    private int cycleSolutionsButtonLeft = 146;
     private int cycleSolutionsButtonTop = 17;
     private int cycleSolutionsButtonWidth = 10;
     private int cycleSolutionsButtonHeight = 10;
@@ -79,6 +89,9 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private double currentMinThrustDuration2 = 0;
     private double maxThrustDuration = 0;
     private double minThrustDuration = 0;
+
+    // 0 trajectory, 1 launch settings
+    private int page = 0;
 
     private static final int graphSize = Math.min(trajectoryWidth, trajectoryHeight) - trajectoryPadding * 2;
 
@@ -112,17 +125,44 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.blit(BACKGROUND, 0, 0, 0, 0, this.imageWidth, this.imageHeight);
 
         simulateTrajectory();
-        renderSolutionButton(gui, i, j, f);
-        renderMap(gui);
+
+        if (renderProblems(gui)) {
+            renderPageButton(gui, i, j, f);
+            if (page == 0) renderTrajectoryPage(gui, i, j, f);
+            else renderLaunchPage(gui);
+        }
+
         renderFuel(gui);
-        renderTrajectory(gui);
+        renderMap(gui);
         gui.pose().popPose();
+    }
+
+    private void renderPageButton(GuiGraphics gui, int i, int j, float f) {
+        PoseStack poseStack = gui.pose();
+        poseStack.pushPose();
+        var hovering = isHovering(cyclePageButtonLeft, cyclePageButtonTop, cyclePageButtonWidth, cyclePageButtonHeight, i, j);
+        ResourceLocation resource;
+        if (hovering) resource = page == 0 ? LAUNCH_SETTINGS_BUTTON_HOVER : TRAJECTORY_SETTINGS_BUTTON_HOVER;
+        else resource = page == 0 ? LAUNCH_SETTINGS_BUTTON : TRAJECTORY_SETTINGS_BUTTON;
+
+        gui.blit(
+                resource,
+                cyclePageButtonLeft, cyclePageButtonTop,
+                0, 0,
+                cyclePageButtonWidth, cyclePageButtonHeight,
+                cyclePageButtonWidth, cyclePageButtonHeight
+        );
+        poseStack.popPose();
     }
 
     @Override
     public boolean mouseClicked(double x, double z, int i) {
-        if (getMenu().hasMultipleSolutions() && isHovering(cycleSolutionsButtonLeft, cycleSolutionsButtonTop, cycleSolutionsButtonWidth, cycleSolutionsButtonHeight, x, z)) {
+        if (page == 0 && getMenu().hasMultipleSolutions() && isHovering(cycleSolutionsButtonLeft, cycleSolutionsButtonTop, cycleSolutionsButtonWidth, cycleSolutionsButtonHeight, x, z)) {
             getMenu().cycleSolutions();
+        }
+
+        if (isHovering(cyclePageButtonLeft, cyclePageButtonTop, cyclePageButtonWidth, cyclePageButtonHeight, x, z)) {
+            page = (page + 1) % 2;
         }
 
         if (isHovering(mapLeft, mapTop, mapWidth, mapHeight, x, z)) {
@@ -201,18 +241,18 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.pose().popPose();
     }
 
-    private void renderTrajectory(GuiGraphics gui) {
+    private boolean renderProblems(GuiGraphics gui) {
         assert minecraft != null;
 
         if (!getMenu().launchPadExists() || getMenu().assemblyPanelAbsent()){
             gui.blit(INVALID_SETUP, trajectoryLeft, trajectoryTop, 5, 0, 0, trajectoryWidth, trajectoryHeight, trajectoryWidth, trajectoryHeight);
-            return;
+            return false;
         }
 
         ItemStack mapItem = getMenu().getMap();
         if (mapItem == null){
             gui.blit(TRAJECTORY_NO_MAP, trajectoryLeft, trajectoryTop, 5, 0, 0, trajectoryWidth, trajectoryHeight, trajectoryWidth, trajectoryHeight);
-            return;
+            return false;
         }
 
         BlockPos source = getMenu().getSource();
@@ -220,7 +260,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
 
         if (source == null || target == null) {
             gui.blit(TRAJECTORY_TARGET_LOADING, trajectoryLeft, trajectoryTop, 5, 0, 0, trajectoryWidth, trajectoryHeight, trajectoryWidth, trajectoryHeight);
-            return;
+            return false;
         }
 
         ItemStack warhead = getMenu().getWarhead();
@@ -229,10 +269,18 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
 
         if (warhead == null || chassis == null || thruster == null) {
             gui.blit(INVALID_SETUP, trajectoryLeft, trajectoryTop, 5, 0, 0, trajectoryWidth, trajectoryHeight, trajectoryWidth, trajectoryHeight);
-            return;
+            return false;
         }
 
-        if (!hasGraph) return;
+        return hasGraph;
+    }
+
+    private void renderLaunchPage(GuiGraphics gui) {
+        // balls
+    }
+
+    private void renderTrajectoryPage(GuiGraphics gui, int mouseX, int mouseY, float f) {
+        renderSolutionButton(gui, mouseX, mouseY, f);
 
         gui.pose().pushPose();
         gui.pose().translate(trajectoryLeft + trajectoryPadding, trajectoryTop + trajectoryPadding, 0);
