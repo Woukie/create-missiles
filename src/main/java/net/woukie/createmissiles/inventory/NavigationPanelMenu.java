@@ -15,8 +15,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickCycleSolutionMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickFuelMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickMapMessage;
+import net.woukie.createmissiles.block.navigationpanel.messages.SetLaunchParametersMessage;
 import net.woukie.createmissiles.registry.Items;
-import net.woukie.createmissiles.registry.Packets;
 import org.jetbrains.annotations.NotNull;
 
 import static net.woukie.createmissiles.registry.Menus.NAVIGATION_PANEL;
@@ -28,7 +28,7 @@ public class NavigationPanelMenu extends AbstractBasicMenu {
     public NavigationPanelMenu(int id, Inventory playerInventory, Container container, ContainerData containerData, Container assemblyPanelContainer) {
         super(NAVIGATION_PANEL.get(), id, container);
         checkContainerSize(container, 1);
-        checkContainerDataCount(containerData, 18);
+        checkContainerDataCount(containerData, 22);
         this.containerData = containerData;
         this.assemblyPanelContainer = assemblyPanelContainer;
 
@@ -66,7 +66,7 @@ public class NavigationPanelMenu extends AbstractBasicMenu {
     }
 
     public NavigationPanelMenu(int id, Inventory inventory) {
-        this(id, inventory, new SimpleContainer(1), new SimpleContainerData(18), new SimpleContainer(3));
+        this(id, inventory, new SimpleContainer(1), new SimpleContainerData(22), new SimpleContainer(3));
     }
 
     public int getMapCrosshairX() {
@@ -166,5 +166,23 @@ public class NavigationPanelMenu extends AbstractBasicMenu {
             bits = (bits << 16) | (containerData.get(i) & 0xFFFF);
         }
         return Double.longBitsToDouble(bits);
+    }
+
+    public float getInitialVelocity() {
+        int combinedBits = (containerData.get(18) << 16) | (containerData.get(19) & 0xFFFF);
+        return Float.intBitsToFloat(combinedBits);
+    }
+
+    public int getIgnitionTick() {
+        return containerData.get(20) & 0xFFFF;
+    }
+
+    public int getPitchoverTick() {
+        return containerData.get(21) & 0xFFFF;
+    }
+
+    public void setLaunchParameters(float initialVelocity, int ignitionTick, int pitchoverTick) {
+        var source = getSource();
+        PacketDistributor.sendToServer(new SetLaunchParametersMessage(source.getX(), source.getY(), source.getZ(), initialVelocity, ignitionTick, pitchoverTick));
     }
 }

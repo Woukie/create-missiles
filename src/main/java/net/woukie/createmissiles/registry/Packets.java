@@ -8,6 +8,7 @@ import net.woukie.createmissiles.block.controlpanel.messages.TriggerBuildParticl
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickCycleSolutionMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickFuelMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.ClickMapMessage;
+import net.woukie.createmissiles.block.navigationpanel.messages.SetLaunchParametersMessage;
 import net.woukie.createmissiles.block.navigationpanel.messages.UpdateMapDataMessage;
 import net.woukie.createmissiles.client.CreateFlashMessage;
 import net.woukie.createmissiles.entity.drone.SendDroneMessage;
@@ -21,6 +22,7 @@ public class Packets {
 
         registrar.playToServer(ClickMapMessage.TYPE, ClickMapMessage.STREAM_CODEC, ClickMapMessage::apply);
         registrar.playToServer(ClickFuelMessage.TYPE, ClickFuelMessage.STREAM_CODEC, ClickFuelMessage::apply);
+        registrar.playToServer(SetLaunchParametersMessage.TYPE, SetLaunchParametersMessage.STREAM_CODEC, SetLaunchParametersMessage::apply);
         registrar.playToServer(ClickCycleSolutionMessage.TYPE, ClickCycleSolutionMessage.STREAM_CODEC, ClickCycleSolutionMessage::apply);
         registrar.playToServer(ClickLaunchMessage.TYPE, ClickLaunchMessage.STREAM_CODEC, ClickLaunchMessage::apply);
         registrar.playToServer(SendDroneMessage.TYPE, SendDroneMessage.STREAM_CODEC, SendDroneMessage::apply);

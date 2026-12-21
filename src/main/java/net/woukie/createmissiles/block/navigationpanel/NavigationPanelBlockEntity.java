@@ -50,6 +50,9 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
 
     private double mapCrosshairX, mapCrosshairZ;
     private float thrustDurationPercent;
+    private float initialVelocity;
+    private int ignitionTick;
+    private int pitchoverTick;
     private boolean initialized;
     private BlockPos target;
     private final ContainerData dataAccess;
@@ -90,6 +93,10 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
                     ) == null ? 0 : 1;
                     case 13, 14, 15, 16 -> (int) (Double.doubleToLongBits(getLaunchAngleSynced()) >> (16 * (16 - i))) & 0xFFFF;
                     case 17 -> launchAngles.size();
+                    case 18 -> Float.floatToIntBits(initialVelocity) >> 16;
+                    case 19 -> Float.floatToIntBits(initialVelocity) & 0xFFFF;
+                    case 20 -> ignitionTick;
+                    case 21 -> pitchoverTick;
                     default -> 0;
                 };
             }
@@ -97,7 +104,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
             public void set(int i, int j) {}
 
             public int getCount() {
-                return 18;
+                return 22;
             }
         };
     }
@@ -114,6 +121,13 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
 
     public void fuelClicked(float fuelPercent) {
         this.thrustDurationPercent = fuelPercent;
+        clearSolutions();
+    }
+
+    public void setLaunchParameters(float initialVelocity, int ignitionTick, int pitchoverTick) {
+        this.initialVelocity = initialVelocity;
+        this.ignitionTick = ignitionTick;
+        this.pitchoverTick = pitchoverTick;
         clearSolutions();
     }
 
@@ -201,6 +215,9 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         this.mapCrosshairX = compoundTag.getDouble("MapCrosshairX");
         this.mapCrosshairZ = compoundTag.getDouble("MapCrosshairZ");
         this.thrustDurationPercent = compoundTag.getFloat("FuelPercent");
+        this.initialVelocity = compoundTag.contains("InitialVelocity") ? compoundTag.getFloat("InitialVelocity") : 0;
+        this.ignitionTick = compoundTag.contains("IgnitionTick") ? compoundTag.getInt("IgnitionTick") : 0;
+        this.pitchoverTick = compoundTag.contains("PitchoverTick") ? compoundTag.getInt("PitchoverTick") : 0;
 
         launchAngles.clear();
         if (compoundTag.contains("LaunchAngles")) {
@@ -219,6 +236,9 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         compoundTag.putDouble("MapCrosshairX", this.mapCrosshairX);
         compoundTag.putDouble("MapCrosshairZ", this.mapCrosshairZ);
         compoundTag.putFloat("FuelPercent", this.thrustDurationPercent);
+        compoundTag.putFloat("InitialVelocity", this.initialVelocity);
+        compoundTag.putInt("IgnitionTick", this.ignitionTick);
+        compoundTag.putInt("PitchoverTick", this.pitchoverTick);
         compoundTag.putInt("SelectedLaunchAngle", this.selectedLaunchAngle);
 
         var angles = new CompoundTag();
@@ -308,5 +328,17 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
 
     public float getThrustDurationPercent() {
         return thrustDurationPercent;
+    }
+
+    public float getInitialVelocity() {
+        return initialVelocity;
+    }
+
+    public int getIgnitionTick() {
+        return ignitionTick;
+    }
+
+    public int getPitchoverTick() {
+        return pitchoverTick;
     }
 }
