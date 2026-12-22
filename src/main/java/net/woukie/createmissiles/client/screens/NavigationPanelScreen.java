@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -142,19 +143,39 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     protected void init() {
         super.init();
 
-        tbLaunchVelocity = makeBox(new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, Component.literal("Launch Velocity")), positiveFloatFilter(), 0xFFFF0000);
-        tbPitchoverTime = makeBox(new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, Component.literal("Pitchover Time")), positiveFloatFilter(), 0xFF00FF00);
-        tbIgnitionTime = makeBox(new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, Component.literal("Ignition Time")), positiveFloatFilter(), 0xFF0000FF);
+        var launchVelText = Component.translatable("gui.createmissiles.navigation_panel.initial_velocity_tooltip");
+        var pitchoverText = Component.translatable("gui.createmissiles.navigation_panel.pitchover_start_time_tooltip");
+        var ignitionText = Component.translatable("gui.createmissiles.navigation_panel.ignition_start_time_tooltip");
+
+        tbLaunchVelocity = makeBox(
+                new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, launchVelText),
+                positiveFloatFilter(),
+                0xFFFF0000,
+                launchVelText
+        );
+        tbPitchoverTime = makeBox(
+                new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, pitchoverText),
+                positiveFloatFilter(),
+                0xFF00FF00,
+                pitchoverText
+        );
+        tbIgnitionTime = makeBox(
+                new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, ignitionText),
+                positiveFloatFilter(),
+                0xFF0000FF,
+                ignitionText
+        );
 
         resetLaunchBoxes();
     }
 
-    private SmallEditBox makeBox(SmallEditBox box, Predicate<String> filter, int colour) {
+    private SmallEditBox makeBox(SmallEditBox box, Predicate<String> filter, int colour, Component message) {
         box.setFilter(filter);
         box.setMaxLength(10);
         box.setFocused(false);
         box.setVisible(false);
         box.setBorderColour(colour);
+        box.setTooltip(Tooltip.create(message));
         this.addRenderableWidget(box);
         return box;
     }
