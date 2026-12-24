@@ -34,8 +34,8 @@ public class WitheredThruster extends ThrusterType {
     }
 
     @Override
-    public Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, Container container, NavigationPanelBlockEntity navPanel) {
-        return new BallisticTrajectory(level, start, target, warheadType, chassisType, thrusterType, container, navPanel.getThrustDurationPercent(), 0, 0, 0);
+    public Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, Container container, double launchAngle, NavigationPanelBlockEntity navPanel) {
+        return new BallisticTrajectory(level, start, target, warheadType, chassisType, thrusterType, container, launchAngle, navPanel.getThrustDurationPercent(), navPanel.getInitialVelocity(), navPanel.getIgnitionTick(), navPanel.getPitchoverTick());
     }
 
     @Override

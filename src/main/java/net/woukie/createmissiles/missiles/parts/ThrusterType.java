@@ -14,7 +14,7 @@ import net.woukie.createmissiles.missiles.Trajectory;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
-import static net.woukie.createmissiles.missiles.trajectories.BallisticTrajectory.STANDARD_GRAVITY;
+import static net.woukie.createmissiles.missiles.MissileStats.STANDARD_GRAVITY;
 
 public abstract class ThrusterType extends MissilePartType {
     @Override
@@ -29,7 +29,7 @@ public abstract class ThrusterType extends MissilePartType {
 
     public abstract Trajectory constructTrajectory(CompoundTag data, MinecraftServer server);
 
-    public abstract Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, @Nullable Container container, NavigationPanelBlockEntity navPanel);
+    public abstract Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, @Nullable Container container, double launchAngle, NavigationPanelBlockEntity navPanel);
 
     public abstract float getThrust();
     public abstract float getSpecificImpulse();

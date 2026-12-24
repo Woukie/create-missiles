@@ -295,7 +295,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         Vector3d start = new Vector3d(launchPadCentre.getX(), launchPadCentre.getY(), launchPadCentre.getZ()).add(.5d, .5d, .5d);
         Vector3d end = new Vector3d(target.getX(), target.getY(), target.getZ()).add(.5d, .5d, .5d);
 
-        Trajectory trajectory = thrusterType.createTrajectory(level, start, end, warheadType, chassisType, thrusterType, null, this);
+        Trajectory trajectory = thrusterType.createTrajectory(level, start, end, warheadType, chassisType, thrusterType, null, AimableTrajectorySolver.MAX_LAUNCH_ANGLE, this);
         if (trajectory instanceof AimableTrajectory aimableTrajectory) {
             launchAngles.addAll(AimableTrajectorySolver.solve(aimableTrajectory));
         }

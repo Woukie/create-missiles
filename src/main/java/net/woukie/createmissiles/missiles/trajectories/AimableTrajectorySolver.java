@@ -182,7 +182,7 @@ public final class AimableTrajectorySolver {
 
             boolean descending = to.y < from.y;
             boolean movingAway = (to.x - from.x) * (to.x - target.x) + (to.y - from.y) * (to.y - target.y) + (to.z - from.z) * (to.z - target.z) > 0;
-            if (descending && to.y < target.y - TOLERANCE && movingAway) {
+            if (!trajectory.keepSimulating() && descending && to.y < target.y - TOLERANCE && movingAway) {
                 if (horizontalDistance > 0 && Double.isNaN(error)) {
                     error = to.y - target.y - (horizontalDistance - toDistance);
                 }
