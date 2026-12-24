@@ -42,7 +42,7 @@ import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.MissilePartType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
-import net.woukie.createmissiles.missiles.trajectories.AimableTrajectory;
+import net.woukie.createmissiles.missiles.trajectories.BallisticTrajectory;
 import net.woukie.createmissiles.recipe.MissileIngredient;
 import net.woukie.createmissiles.recipe.MissilePartRecipe;
 import net.woukie.createmissiles.registry.*;
@@ -406,21 +406,23 @@ public class ControlPanelBlockEntity extends AbstractBasicBlockEntity {
         Vector3d target = new Vector3d(targetBlock.getX(), targetBlock.getY(), targetBlock.getZ()).add(.5d, .5d, .5d);
         Vector3d source = new Vector3d(sourceBlockPos.getX(), sourceBlockPos.getY(), sourceBlockPos.getZ()).add(.5d, .5d, .5d);
 
-        //noinspection RedundantCast
-        Trajectory trajectory = thrusterType.createTrajectory(
+        Double launchAngle = navigationPanel.getLaunchAngle();
+        if (launchAngle == null) return;
+
+        Trajectory trajectory = new BallisticTrajectory(
                 level,
                 source,
                 target,
-                warheadType, chassisType, thrusterType,
-                (Container)this,
-                navigationPanel
+                warheadType,
+                chassisType,
+                thrusterType,
+                this,
+                launchAngle,
+                navigationPanel.getThrustDurationPercent(),
+                navigationPanel.getInitialVelocity(),
+                navigationPanel.getIgnitionTick(),
+                navigationPanel.getPitchoverTick()
         );
-
-        if (trajectory instanceof AimableTrajectory aimableTrajectory) {
-            Double launchAngle = navigationPanel.getLaunchAngle();
-            if (launchAngle == null) return;
-            aimableTrajectory.setLaunchAngle(launchAngle);
-        }
 
         getLevel().playSound(null, sourceBlockPos, SoundEvents.BUTTON.get(), SoundSource.BLOCKS);
 

@@ -36,8 +36,14 @@ public abstract class MissilePartType {
         return 1;
     }
 
+    public float getLength() {
+        return 1;
+    }
+
     public void registerJEIStats(MutableComponent component) {
         component.append(Component.translatable("description.jei.createmissiles.generic.mass", Float.toString(getMass())));
+        component.append("\n");
+        component.append(Component.translatable("description.jei.createmissiles.generic.length", Float.toString(getLength())));
         component.append("\n");
     }
 }

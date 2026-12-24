@@ -15,7 +15,7 @@ public class AssemblyPanelMenu extends AbstractBasicMenu {
         super(ASSEMBLY_PANEL.get(), id, container);
         checkContainerSize(container, 3);
 
-        this.addSlot(new Slot(container, 0, 80, 17) {
+        this.addSlot(new Slot(container, 0, 27, 17) {
             public int getMaxStackSize() {
                 return 1;
             }
@@ -24,7 +24,7 @@ public class AssemblyPanelMenu extends AbstractBasicMenu {
             }
         });
 
-        this.addSlot(new Slot(container, 1, 61, 53) {
+        this.addSlot(new Slot(container, 1, 8, 53) {
             public int getMaxStackSize() {
                 return 1;
             }
@@ -33,7 +33,7 @@ public class AssemblyPanelMenu extends AbstractBasicMenu {
             }
         });
 
-        this.addSlot(new Slot(container, 2, 99, 53) {
+        this.addSlot(new Slot(container, 2, 46, 53) {
             public int getMaxStackSize() {
                 return 1;
             }

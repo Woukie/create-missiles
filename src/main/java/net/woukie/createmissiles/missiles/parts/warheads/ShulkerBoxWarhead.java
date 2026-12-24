@@ -36,6 +36,16 @@ public class ShulkerBoxWarhead extends WarheadType {
     }
 
     @Override
+    public float getNoseDragCoefficient() {
+        return 1f;
+    }
+
+    @Override
+    public float getLength() {
+        return 1f;
+    }
+
+    @Override
     public CompoundTag saveTo(Container container, CompoundTag data) {
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return data;

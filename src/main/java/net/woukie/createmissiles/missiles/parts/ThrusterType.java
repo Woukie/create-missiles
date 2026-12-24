@@ -14,6 +14,8 @@ import net.woukie.createmissiles.missiles.Trajectory;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
+import static net.woukie.createmissiles.missiles.MissileStats.STANDARD_GRAVITY;
+
 public abstract class ThrusterType extends MissilePartType {
     @Override
     public int getStartSlot() {
@@ -27,20 +29,27 @@ public abstract class ThrusterType extends MissilePartType {
 
     public abstract Trajectory constructTrajectory(CompoundTag data, MinecraftServer server);
 
-    public abstract Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, @Nullable Container container, NavigationPanelBlockEntity navPanel);
+    public abstract Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, @Nullable Container container, double launchAngle, NavigationPanelBlockEntity navPanel);
 
     public abstract float getThrust();
-    public abstract float getBurnRate();
-    public abstract float getFuelDensity();
+    public abstract float getSpecificImpulse();
+    public abstract float getPropellantDensity();
+    public abstract float getFinSize();
+
+    public double getVolumetricFlowRate() {
+        return getThrust() / (getSpecificImpulse() * STANDARD_GRAVITY) / getPropellantDensity();
+    }
 
     @Override
     public void registerJEIStats(MutableComponent component) {
         super.registerJEIStats(component);
         component.append(Component.translatable("description.jei.createmissiles.generic.thrust", Float.toString(getThrust())));
         component.append("\n");
-        component.append(Component.translatable("description.jei.createmissiles.generic.burn_rate", Float.toString(getBurnRate())));
+        component.append(Component.translatable("description.jei.createmissiles.generic.specific_impulse", Float.toString(getSpecificImpulse())));
         component.append("\n");
-        component.append(Component.translatable("description.jei.createmissiles.generic.density", Float.toString(getFuelDensity())));
+        component.append(Component.translatable("description.jei.createmissiles.generic.propellant_density", Float.toString(getPropellantDensity())));
+        component.append("\n");
+        component.append(Component.translatable("description.jei.createmissiles.generic.fin_size", Float.toString(getFinSize())));
         component.append("\n");
     }
 

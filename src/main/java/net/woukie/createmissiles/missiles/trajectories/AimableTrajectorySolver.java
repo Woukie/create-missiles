@@ -146,13 +146,13 @@ public final class AimableTrajectorySolver {
 
     /**
      * Ticks a clone of the trajectory until it can no longer get closer to the target
-     * @param path given start position, then every ticks' position, is used after calling so don't fuck with it
+     * @param path trajectory, called every tick inc first tick
      */
-    public static Flight simulate(AimableTrajectory template, double angle, @Nullable Consumer<Vector3d> path) {
+    public static Flight simulate(AimableTrajectory template, double angle, @Nullable Consumer<AimableTrajectory> path) {
         AimableTrajectory trajectory = template.cloneWithLaunchAngle(angle);
         Vector3d start = trajectory.getInitialPosition();
         Vector3d target = trajectory.getTargetPosition();
-        if (path != null) path.accept(trajectory.getPosition());
+        if (path != null) path.accept(trajectory);
 
         double directionX = target.x - start.x;
         double directionZ = target.z - start.z;
@@ -169,7 +169,7 @@ public final class AimableTrajectorySolver {
             Vector3d from = trajectory.getLastPosition();
             Vector3d to = trajectory.getPosition();
             if (!to.isFinite()) break;
-            if (path != null) path.accept(to);
+            if (path != null) path.accept(trajectory);
 
             miss = Math.min(miss, segmentDistance(from, to, target));
 
@@ -182,7 +182,7 @@ public final class AimableTrajectorySolver {
 
             boolean descending = to.y < from.y;
             boolean movingAway = (to.x - from.x) * (to.x - target.x) + (to.y - from.y) * (to.y - target.y) + (to.z - from.z) * (to.z - target.z) > 0;
-            if (descending && to.y < target.y - TOLERANCE && movingAway) {
+            if (!trajectory.keepSimulating() && descending && to.y < target.y - TOLERANCE && movingAway) {
                 if (horizontalDistance > 0 && Double.isNaN(error)) {
                     error = to.y - target.y - (horizontalDistance - toDistance);
                 }

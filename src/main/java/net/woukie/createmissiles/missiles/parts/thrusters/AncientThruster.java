@@ -34,8 +34,8 @@ public class AncientThruster extends ThrusterType {
     }
 
     @Override
-    public Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, Container container, NavigationPanelBlockEntity navPanel) {
-        return new BallisticTrajectory(level, start, target, warheadType, chassisType, thrusterType, container, navPanel.getThrustDurationPercent());
+    public Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, Container container, double launchAngle, NavigationPanelBlockEntity navPanel) {
+        return new BallisticTrajectory(level, start, target, warheadType, chassisType, thrusterType, container, launchAngle, navPanel.getThrustDurationPercent(), navPanel.getInitialVelocity(), navPanel.getIgnitionTick(), navPanel.getPitchoverTick());
     }
 
     @Override
@@ -44,18 +44,28 @@ public class AncientThruster extends ThrusterType {
     }
 
     @Override
-    public float getBurnRate() {
+    public float getSpecificImpulse() {
         return 20f;
     }
 
     @Override
-    public float getFuelDensity() {
+    public float getPropellantDensity() {
         return 1;
     }
 
     @Override
     public float getMass() {
         return 22.5f;
+    }
+
+    @Override
+    public float getFinSize() {
+        return 1f;
+    }
+
+    @Override
+    public float getLength() {
+        return 1f;
     }
 
     @Override

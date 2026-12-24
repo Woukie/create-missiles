@@ -47,8 +47,8 @@ public class FireworkThruster extends ThrusterType {
     }
 
     @Override
-    public Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, Container container, NavigationPanelBlockEntity navPanel) {
-        return new BallisticTrajectory(level, start, target, warheadType, chassisType, thrusterType, container, navPanel.getThrustDurationPercent());
+    public Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, Container container, double launchAngle, NavigationPanelBlockEntity navPanel) {
+        return new BallisticTrajectory(level, start, target, warheadType, chassisType, thrusterType, container, launchAngle, navPanel.getThrustDurationPercent(), navPanel.getInitialVelocity(), navPanel.getIgnitionTick(), navPanel.getPitchoverTick());
     }
 
     @Override
@@ -57,18 +57,28 @@ public class FireworkThruster extends ThrusterType {
     }
 
     @Override
-    public float getBurnRate() {
-        return 0.0018f;
+    public float getSpecificImpulse() {
+        return 230f;
     }
 
     @Override
-    public float getFuelDensity() {
+    public float getPropellantDensity() {
         return 1770f;
     }
 
     @Override
     public float getMass() {
         return 10f;
+    }
+
+    @Override
+    public float getFinSize() {
+        return 0.30f;
+    }
+
+    @Override
+    public float getLength() {
+        return 0.4375f;
     }
 
     @Override

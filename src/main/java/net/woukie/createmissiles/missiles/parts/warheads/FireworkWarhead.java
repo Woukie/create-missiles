@@ -37,6 +37,16 @@ public class FireworkWarhead extends WarheadType {
     }
 
     @Override
+    public float getNoseDragCoefficient() {
+        return 0.35f;
+    }
+
+    @Override
+    public float getLength() {
+        return 0.5f;
+    }
+
+    @Override
     public void onDetonate(Vec3 hitPosition, Trajectory trajectory, MinecraftServer server) {
         var level = server.getLevel(trajectory.getLevelKey());
         if (level == null) return;
