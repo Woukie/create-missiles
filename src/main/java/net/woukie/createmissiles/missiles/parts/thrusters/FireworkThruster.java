@@ -29,13 +29,22 @@ public class FireworkThruster extends ThrusterType {
 
     @Override
     public void clientEntityTick(MissileEntity entity) {
-        if (!entity.isBurning()) return;
-
         Level level = entity.level();
         RandomSource random = level.getRandom();
         Vector3d nozzle = entity.getNozzlePosition();
-        for (int i = 0; i < 5; i++) {
-            level.addParticle(ParticleTypes.CLOUD, true, nozzle.x + random.nextGaussian() * 0.1, nozzle.y + random.nextGaussian() * 0.1, nozzle.z + random.nextGaussian() * 0.1, 0, 0, 0);
+
+        var isBurning = entity.isBurning();
+        var wasBurning = entity.wasBurning();
+        if (isBurning || wasBurning) {
+            if (!isBurning) {
+                level.addParticle(ParticleTypes.FLASH, true, nozzle.x, nozzle.y, nozzle.z, 0, 0, 0);
+                for (int i = 0; i < 12; i++) {
+                    level.addParticle(ParticleTypes.POOF, true, nozzle.x, nozzle.y, nozzle.z, random.nextGaussian() * 0.1, random.nextGaussian() * 0.1, random.nextGaussian() * 0.1);
+                }
+            }
+            for (int i = 0; i < 5; i++) {
+                level.addParticle(ParticleTypes.CLOUD, true, nozzle.x + random.nextGaussian() * 0.1, nozzle.y + random.nextGaussian() * 0.1, nozzle.z + random.nextGaussian() * 0.1, 0, 0, 0);
+            }
         }
     }
 

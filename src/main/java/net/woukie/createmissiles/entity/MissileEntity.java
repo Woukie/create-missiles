@@ -53,6 +53,7 @@ public class MissileEntity extends Entity {
     private final Quaternionf prevOrientation = new Quaternionf();
     private final Quaternionf orientation = new Quaternionf();
     private boolean orientationInitialised = false;
+    private boolean wasBurning = false;
 
     public MissileEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -115,6 +116,8 @@ public class MissileEntity extends Entity {
 
         if (PartTypes.get(getThrusterType()) instanceof ThrusterType thrusterType)
             thrusterType.clientEntityTick(this);
+
+        wasBurning = isBurning();
     }
 
     public Vector3d getNozzlePosition() {
@@ -178,6 +181,10 @@ public class MissileEntity extends Entity {
 
     public boolean isBurning() {
         return entityData.get(BURNING);
+    }
+
+    public boolean wasBurning() {
+        return wasBurning;
     }
 
     public void setBurning(boolean burning) {
