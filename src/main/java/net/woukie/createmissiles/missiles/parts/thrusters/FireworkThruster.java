@@ -36,7 +36,7 @@ public class FireworkThruster extends ThrusterType {
         var isBurning = entity.isBurning();
         var wasBurning = entity.wasBurning();
         if (isBurning || wasBurning) {
-            Vector3d velocity = entity.getExhaustDirection(partialTick).mul(2).add(entity.getVelocity());
+            Vector3d velocity = entity.getExhaustDirection(partialTick).mul(2).add(entity.getVelocity(partialTick));
             if (!isBurning) {
                 level.addParticle(ParticleTypes.FLASH, true, nozzle.x, nozzle.y, nozzle.z, 0, 0, 0);
                 for (int i = 0; i < 12; i++) {

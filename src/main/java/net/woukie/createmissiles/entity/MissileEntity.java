@@ -56,6 +56,8 @@ public class MissileEntity extends Entity {
     private final Quaternionf prevOrientation = new Quaternionf();
     private final Quaternionf orientation = new Quaternionf();
     private boolean orientationInitialised = false;
+    private final Vector3d prevVelocity = new Vector3d();
+    private final Vector3d velocity = new Vector3d();
     private boolean wasBurning = false;
 
     public MissileEntity(EntityType<?> entityType, Level level) {
@@ -113,8 +115,11 @@ public class MissileEntity extends Entity {
         Rotations rotation = getRotation();
         prevOrientation.set(orientation);
         orientation.rotationZYX(rotation.getZ(), rotation.getY(), rotation.getX());
+        prevVelocity.set(velocity);
+        velocity.set(getVelocity());
         if (!orientationInitialised) {
             prevOrientation.set(orientation);
+            prevVelocity.set(velocity);
             orientationInitialised = true;
         }
     }
@@ -210,6 +215,10 @@ public class MissileEntity extends Entity {
 
     public Vector3d getVelocity() {
         return new Vector3d(entityData.get(VELOCITY));
+    }
+
+    public Vector3d getVelocity(float partialTick) {
+        return prevVelocity.lerp(velocity, partialTick, new Vector3d());
     }
 
     public void setVelocity(Vector3d velocity) {
