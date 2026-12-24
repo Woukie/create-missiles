@@ -12,9 +12,8 @@ import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
 import org.jetbrains.annotations.Nullable;
-import org.joml.*;
-
-import java.lang.Math;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
 
 import static net.woukie.createmissiles.missiles.MissileStats.*;
 
@@ -40,11 +39,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     public void tick() {
         super.tick();
 
-        int ticksSinceIgnition = tick - ignitionStartTick;
-
-        double burnElapsedTime = Math.max(0, ticksSinceIgnition) * TICK_LENGTH;
-        double remainingFuelVolume = Math.max(0, thrustDurationPercent * chassisType.getFuelCapacity() - thrusterType.getVolumetricFlowRate() * burnElapsedTime);
-        double propellantMass = thrusterType.getPropellantDensity() * remainingFuelVolume;
+        double propellantMass = getPropellantMassAt(tick);
         double wetMass = stats.getDryMass() + propellantMass;
 
         Vector3d acceleration = new Vector3d(velocity)
@@ -109,6 +104,12 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         return new Vector3d(launchDirection.x * horizontal, Math.sin(pitch), launchDirection.z * horizontal);
     }
 
+    private double getPropellantMassAt(int tick) {
+        double burnElapsedTime = Math.max(0, tick - ignitionStartTick) * TICK_LENGTH;
+        double remainingFuelVolume = Math.max(0, thrustDurationPercent * chassisType.getFuelCapacity() - thrusterType.getVolumetricFlowRate() * burnElapsedTime);
+        return thrusterType.getPropellantDensity() * remainingFuelVolume;
+    }
+
     private double getBurnTime() {
         return thrustDurationPercent * stats.getBurnTime();
     }
@@ -151,6 +152,9 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         this.launchAngle = Math.toRadians(launchAngle);
         this.stats = new MissileStats(warheadType, chassisType, thrusterType);
         this.launchDirection = getLaunchDirection();
+
+        this.position.y += MissileEntity.LAUNCH_PAD_BASE_OFFSET + stats.getLength() - stats.getCentreOfMass(getPropellantMassAt(0));
+        this.lastPosition.set(position);
     }
 
     //    Called when simulating without a world, not intended for serialisation. Launch angle in degrees
@@ -204,8 +208,9 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
 
     @Override
     public void updateEntityModel(MissileEntity entity) {
-        super.updateEntityModel(entity);
         if (entity == null) return;
+        entity.setBaseOffset((float) (stats.getCentreOfMass(getPropellantMassAt(tick)) - stats.getLength()));
+        super.updateEntityModel(entity);
 
         Vector3d rotation = new Quaterniond().rotateTo(new Vector3d(0, 1, 0), getNoseDirection()).getEulerAnglesZYX(new Vector3d());
         entity.setRotation(new Rotations((float) rotation.x, (float) rotation.y, (float) rotation.z));

@@ -36,7 +36,7 @@ public class MissileRenderer extends EntityRenderer<MissileEntity> {
         ThrusterType thrusterType = (ThrusterType) PartTypes.get(entity.getThrusterType());
 
         poseStack.pushPose();
-        Vector3f offset = new Vector3f(0, 4, 0);
+        Vector3f offset = new Vector3f(0, entity.getBaseOffset() * 16, 0);
         Vector3f rotation = entity.getRenderRotation(partialTick);
 
         if (thrusterType != null)

@@ -9,12 +9,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.woukie.createmissiles.missiles.parts.MissilePartType;
+import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class MissileEntity extends Entity {
+    public static final float LAUNCH_PAD_BASE_OFFSET = 0.25f;
+
     private static final EntityDataAccessor<String> WARHEAD_TYPE =
             SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> CHASSIS_TYPE =
@@ -31,6 +35,9 @@ public class MissileEntity extends Entity {
 
     private static final EntityDataAccessor<Rotations> ROTATION =
             SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.ROTATIONS);
+
+    private static final EntityDataAccessor<Float> BASE_OFFSET =
+            SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.FLOAT);
 
 //    Used by spyglass achievement
     private boolean flying = false;
@@ -54,6 +61,7 @@ public class MissileEntity extends Entity {
         builder.define(CHASSIS_BUILD_PERCENT, 0);
         builder.define(THRUSTER_BUILD_PERCENT, 0);
         builder.define(ROTATION, new Rotations(0, 0, 0));
+        builder.define(BASE_OFFSET, LAUNCH_PAD_BASE_OFFSET);
     }
 
     @Override
@@ -128,6 +136,11 @@ public class MissileEntity extends Entity {
     }
 
     @Override
+    protected @NotNull AABB makeBoundingBox() {
+        return super.makeBoundingBox().move(0, getBaseOffset() - LAUNCH_PAD_BASE_OFFSET, 0);
+    }
+
+    @Override
     public boolean isAttackable() {
         return false;
     }
@@ -138,6 +151,14 @@ public class MissileEntity extends Entity {
 
     public void setRotation(Rotations rotation) {
         entityData.set(ROTATION, rotation);
+    }
+
+    public float getBaseOffset() {
+        return entityData.get(BASE_OFFSET);
+    }
+
+    public void setBaseOffset(float offset) {
+        entityData.set(BASE_OFFSET, offset);
     }
 
     public ResourceLocation getWarheadType() {
