@@ -8,10 +8,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.woukie.createmissiles.CreateMissiles;
 import net.woukie.createmissiles.block.navigationpanel.NavigationPanelBlockEntity;
+import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.missiles.Trajectory;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
@@ -26,23 +28,14 @@ public class FireworkThruster extends ThrusterType {
     }
 
     @Override
-    public void onTick(Trajectory trajectory, MinecraftServer server) {
-        super.onTick(trajectory, server);
-        ServerLevel level = server.getLevel(trajectory.getLevelKey());
-        var p = trajectory.getLastPosition();
-        if (level == null) return;
+    public void clientEntityTick(MissileEntity entity) {
+        if (!entity.isBurning()) return;
 
-        if (trajectory instanceof BallisticTrajectory ballisticTrajectory) {
-            var burning = ballisticTrajectory.isBurning();
-            if (burning || ballisticTrajectory.wasBurning()) {
-                if (!burning) {
-                    sendParticles(level, ParticleTypes.FLASH, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-                    sendParticles(level, ParticleTypes.POOF, p.x, p.y, p.z, 12, 1, 0, 0, 0.1);
-                }
-                sendParticles(level, ParticleTypes.CLOUD, p.x, p.y, p.z, 5, 0.1, 0, 0, 0);
-            } else {
-                sendParticles(level, ParticleTypes.SMOKE, p.x, p.y, p.z, 1, 0.04, 0, 0, 0);
-            }
+        Level level = entity.level();
+        RandomSource random = level.getRandom();
+        Vector3d nozzle = entity.getNozzlePosition();
+        for (int i = 0; i < 5; i++) {
+            level.addParticle(ParticleTypes.CLOUD, true, nozzle.x + random.nextGaussian() * 0.1, nozzle.y + random.nextGaussian() * 0.1, nozzle.z + random.nextGaussian() * 0.1, 0, 0, 0);
         }
     }
 

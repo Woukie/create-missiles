@@ -1,6 +1,5 @@
 package net.woukie.createmissiles.missiles.parts.thrusters;
 
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -12,6 +11,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.woukie.createmissiles.CreateMissiles;
 import net.woukie.createmissiles.block.navigationpanel.NavigationPanelBlockEntity;
+import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.missiles.Trajectory;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
@@ -26,11 +26,7 @@ public class FlamingThruster extends ThrusterType {
     }
 
     @Override
-    public void onTick(Trajectory trajectory, MinecraftServer server) {
-        super.onTick(trajectory, server);
-        var p = trajectory.getPosition();
-        ServerLevel level = server.getLevel(trajectory.getLevelKey());
-        if (level != null) level.sendParticles(ParticleTypes.FLAME, p.x, p.y, p.z, 5, 0.1, 0, 0, 0);
+    public void clientEntityTick(MissileEntity entity) {
     }
 
     @Override

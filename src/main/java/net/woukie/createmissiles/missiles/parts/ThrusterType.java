@@ -1,15 +1,13 @@
 package net.woukie.createmissiles.missiles.parts;
 
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.woukie.createmissiles.block.navigationpanel.NavigationPanelBlockEntity;
+import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.missiles.Trajectory;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
@@ -31,6 +29,8 @@ public abstract class ThrusterType extends MissilePartType {
 
     public abstract Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, @Nullable Container container, double launchAngle, NavigationPanelBlockEntity navPanel);
 
+    public abstract void clientEntityTick(MissileEntity entity);
+
     public abstract float getThrust();
     public abstract float getSpecificImpulse();
     public abstract float getPropellantDensity();
@@ -51,9 +51,5 @@ public abstract class ThrusterType extends MissilePartType {
         component.append("\n");
         component.append(Component.translatable("description.jei.createmissiles.generic.fin_size", Float.toString(getFinSize())));
         component.append("\n");
-    }
-
-    protected static <T extends ParticleOptions> void sendParticles(ServerLevel level, T type, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
-        for (ServerPlayer player : level.players()) level.sendParticles(player, type, true, x, y, z, count, dx, dy, dz, speed);
     }
 }

@@ -12,8 +12,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.woukie.createmissiles.missiles.parts.MissilePartType;
+import net.woukie.createmissiles.missiles.parts.ThrusterType;
+import net.woukie.createmissiles.registry.PartTypes;
 import org.jetbrains.annotations.NotNull;
 import org.joml.Quaternionf;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 public class MissileEntity extends Entity {
@@ -39,6 +42,9 @@ public class MissileEntity extends Entity {
     private static final EntityDataAccessor<Float> BASE_OFFSET =
             SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.FLOAT);
 
+    private static final EntityDataAccessor<Boolean> BURNING =
+            SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.BOOLEAN);
+
 //    Used by spyglass achievement
     private boolean flying = false;
 
@@ -62,6 +68,7 @@ public class MissileEntity extends Entity {
         builder.define(THRUSTER_BUILD_PERCENT, 0);
         builder.define(ROTATION, new Rotations(0, 0, 0));
         builder.define(BASE_OFFSET, LAUNCH_PAD_BASE_OFFSET);
+        builder.define(BURNING, false);
     }
 
     @Override
@@ -105,6 +112,14 @@ public class MissileEntity extends Entity {
             prevOrientation.set(orientation);
             orientationInitialised = true;
         }
+
+        if (PartTypes.get(getThrusterType()) instanceof ThrusterType thrusterType)
+            thrusterType.clientEntityTick(this);
+    }
+
+    public Vector3d getNozzlePosition() {
+        Vector3f offset = prevOrientation.transform(new Vector3f(0, getBaseOffset(), 0));
+        return new Vector3d(xo, yo, zo).add(offset);
     }
 
     @Override
@@ -159,6 +174,14 @@ public class MissileEntity extends Entity {
 
     public void setBaseOffset(float offset) {
         entityData.set(BASE_OFFSET, offset);
+    }
+
+    public boolean isBurning() {
+        return entityData.get(BURNING);
+    }
+
+    public void setBurning(boolean burning) {
+        entityData.set(BURNING, burning);
     }
 
     public ResourceLocation getWarheadType() {

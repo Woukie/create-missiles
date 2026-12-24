@@ -127,14 +127,6 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         return hasFuelAt(tick + 1);
     }
 
-    public boolean isBurning() {
-        return true;
-    }
-
-    public boolean wasBurning() {
-        return true;
-    }
-
     public double getPitch() {
         return Math.toDegrees(pitch);
     }
@@ -210,6 +202,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     public void updateEntityModel(MissileEntity entity) {
         if (entity == null) return;
         entity.setBaseOffset((float) (stats.getCentreOfMass(getPropellantMassAt(tick)) - stats.getLength()));
+        entity.setBurning(isBurningAt(tick));
         super.updateEntityModel(entity);
 
         Vector3d rotation = new Quaterniond().rotateTo(new Vector3d(0, 1, 0), getNoseDirection()).getEulerAnglesZYX(new Vector3d());
