@@ -133,6 +133,7 @@ public abstract class Trajectory {
         var p = this.getPosition();
         entity.setPos(p.x, p.y, p.z);
         entity.setDeltaMovement(p.x - lastPosition.x, p.y - lastPosition.y, p.z - lastPosition.z);
+        entity.setVelocity(new Vector3d(p).sub(lastPosition));
         entity.setWarheadBuildPercent(100);
         entity.setChassisBuildPercent(100);
         entity.setThrusterBuildPercent(100);

@@ -26,7 +26,7 @@ public class WitheredThruster extends ThrusterType {
     }
 
     @Override
-    public void clientEntityTick(MissileEntity entity) {
+    public void onRenderFrame(MissileEntity entity, float partialTick) {
     }
 
     @Override

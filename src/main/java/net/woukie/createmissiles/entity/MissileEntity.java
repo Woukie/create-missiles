@@ -45,6 +45,9 @@ public class MissileEntity extends Entity {
     private static final EntityDataAccessor<Boolean> BURNING =
             SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Vector3f> VELOCITY =
+            SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.VECTOR3);
+
 //    Used by spyglass achievement
     private boolean flying = false;
 
@@ -70,6 +73,7 @@ public class MissileEntity extends Entity {
         builder.define(ROTATION, new Rotations(0, 0, 0));
         builder.define(BASE_OFFSET, LAUNCH_PAD_BASE_OFFSET);
         builder.define(BURNING, false);
+        builder.define(VELOCITY, new Vector3f());
     }
 
     @Override
@@ -113,16 +117,29 @@ public class MissileEntity extends Entity {
             prevOrientation.set(orientation);
             orientationInitialised = true;
         }
+    }
+
+    public void onRenderFrame(float partialTick) {
+        if (!orientationInitialised) return;
 
         if (PartTypes.get(getThrusterType()) instanceof ThrusterType thrusterType)
-            thrusterType.clientEntityTick(this);
+            thrusterType.onRenderFrame(this, partialTick);
 
         wasBurning = isBurning();
     }
 
-    public Vector3d getNozzlePosition() {
-        Vector3f offset = prevOrientation.transform(new Vector3f(0, getBaseOffset(), 0));
-        return new Vector3d(xo, yo, zo).add(offset);
+    private Quaternionf getOrientation(float partialTick) {
+        return prevOrientation.slerp(orientation, partialTick, new Quaternionf());
+    }
+
+    public Vector3d getNozzlePosition(float partialTick) {
+        Vector3f offset = getOrientation(partialTick).transform(new Vector3f(0, getBaseOffset(), 0));
+        Vec3 position = getPosition(partialTick);
+        return new Vector3d(position.x, position.y, position.z).add(offset);
+    }
+
+    public Vector3d getExhaustDirection(float partialTick) {
+        return getOrientation(partialTick).transform(new Vector3d(0, -1, 0));
     }
 
     @Override
@@ -150,7 +167,7 @@ public class MissileEntity extends Entity {
             Rotations rotation = getRotation();
             return new Vector3f(rotation.getX(), rotation.getY(), rotation.getZ());
         }
-        return prevOrientation.slerp(orientation, partialTick, new Quaternionf()).getEulerAnglesZYX(new Vector3f());
+        return getOrientation(partialTick).getEulerAnglesZYX(new Vector3f());
     }
 
     @Override
@@ -189,6 +206,14 @@ public class MissileEntity extends Entity {
 
     public void setBurning(boolean burning) {
         entityData.set(BURNING, burning);
+    }
+
+    public Vector3d getVelocity() {
+        return new Vector3d(entityData.get(VELOCITY));
+    }
+
+    public void setVelocity(Vector3d velocity) {
+        entityData.set(VELOCITY, velocity.get(new Vector3f()));
     }
 
     public ResourceLocation getWarheadType() {

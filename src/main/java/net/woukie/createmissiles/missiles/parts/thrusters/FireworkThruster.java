@@ -28,23 +28,22 @@ public class FireworkThruster extends ThrusterType {
     }
 
     @Override
-    public void clientEntityTick(MissileEntity entity) {
+    public void onRenderFrame(MissileEntity entity, float partialTick) {
         Level level = entity.level();
         RandomSource random = level.getRandom();
-        Vector3d nozzle = entity.getNozzlePosition();
+        Vector3d nozzle = entity.getNozzlePosition(partialTick);
 
         var isBurning = entity.isBurning();
         var wasBurning = entity.wasBurning();
         if (isBurning || wasBurning) {
+            Vector3d velocity = entity.getExhaustDirection(partialTick).mul(2).add(entity.getVelocity());
             if (!isBurning) {
                 level.addParticle(ParticleTypes.FLASH, true, nozzle.x, nozzle.y, nozzle.z, 0, 0, 0);
                 for (int i = 0; i < 12; i++) {
-                    level.addParticle(ParticleTypes.POOF, true, nozzle.x, nozzle.y, nozzle.z, random.nextGaussian() * 0.1, random.nextGaussian() * 0.1, random.nextGaussian() * 0.1);
+                    level.addParticle(ParticleTypes.POOF, true, nozzle.x, nozzle.y, nozzle.z, velocity.x + random.nextGaussian() * 0.1, velocity.y + random.nextGaussian() * 0.1, velocity.z + random.nextGaussian() * 0.1);
                 }
             }
-            for (int i = 0; i < 5; i++) {
-                level.addParticle(ParticleTypes.CLOUD, true, nozzle.x + random.nextGaussian() * 0.1, nozzle.y + random.nextGaussian() * 0.1, nozzle.z + random.nextGaussian() * 0.1, 0, 0, 0);
-            }
+            level.addParticle(ParticleTypes.CLOUD, true, nozzle.x + random.nextGaussian() * 0.1, nozzle.y + random.nextGaussian() * 0.1, nozzle.z + random.nextGaussian() * 0.1, velocity.x, velocity.y, velocity.z);
         }
     }
 

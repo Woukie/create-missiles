@@ -29,7 +29,7 @@ public abstract class ThrusterType extends MissilePartType {
 
     public abstract Trajectory createTrajectory(Level level, Vector3d start, Vector3d target, WarheadType warheadType, ChassisType chassisType, ThrusterType thrusterType, @Nullable Container container, double launchAngle, NavigationPanelBlockEntity navPanel);
 
-    public abstract void clientEntityTick(MissileEntity entity);
+    public abstract void onRenderFrame(MissileEntity entity, float partialTick);
 
     public abstract float getThrust();
     public abstract float getSpecificImpulse();

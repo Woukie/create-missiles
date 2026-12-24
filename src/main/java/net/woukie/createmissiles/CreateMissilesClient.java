@@ -2,6 +2,7 @@ package net.woukie.createmissiles;
 
 import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -13,6 +14,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
@@ -25,6 +27,7 @@ import net.woukie.createmissiles.client.screens.AssemblyPanelScreen;
 import net.woukie.createmissiles.client.screens.ControlPanelScreen;
 import net.woukie.createmissiles.client.screens.DroneScreen;
 import net.woukie.createmissiles.client.screens.NavigationPanelScreen;
+import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.item.BiomeVialItem;
 import net.woukie.createmissiles.particle.BuildShrapnel;
 import net.woukie.createmissiles.registry.*;
@@ -44,6 +47,17 @@ public class CreateMissilesClient {
 
         NeoForge.EVENT_BUS.addListener(CreateMissilesClient::onClientTickPost);
         NeoForge.EVENT_BUS.addListener(CreateMissilesClient::onRenderGuiEvent);
+        NeoForge.EVENT_BUS.addListener(CreateMissilesClient::onRenderFramePre);
+    }
+
+    public static void onRenderFramePre(RenderFrameEvent.Pre event) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null || minecraft.isPaused()) return;
+
+        for (var entity : minecraft.level.entitiesForRendering()) {
+            if (entity instanceof MissileEntity missile && !minecraft.level.tickRateManager().isEntityFrozen(missile))
+                missile.onRenderFrame(event.getPartialTick().getGameTimeDeltaPartialTick(true));
+        }
     }
 
     public static void registerScreens(RegisterMenuScreensEvent event) {
