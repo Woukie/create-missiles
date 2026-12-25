@@ -20,6 +20,7 @@ import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
 import net.woukie.createmissiles.missiles.trajectories.BallisticTrajectory;
+import net.woukie.createmissiles.registry.PartTypes;
 import org.joml.Vector3d;
 
 public class FireworkThruster extends ThrusterType {
@@ -46,6 +47,11 @@ public class FireworkThruster extends ThrusterType {
             }
             velocity.add(random.nextGaussian() * 0.05, random.nextGaussian() * 0.05, random.nextGaussian() * 0.05);
             SubTickParticles.addParticle(ParticleTypes.CLOUD, nozzle, velocity, 0.96, partialTick);
+        }
+
+        float rcsThrust = entity.getRcsAngularAcceleration();
+        if (Math.abs(rcsThrust) > 0.05 && PartTypes.get(entity.getChassisType()) instanceof ChassisType chassisType) {
+            Vector3d chassisTop = entity.getExhaustDirection(partialTick).mul(-(getLength() + chassisType.getLength())).add(nozzle);
         }
     }
 

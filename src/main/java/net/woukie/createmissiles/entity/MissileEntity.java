@@ -48,6 +48,9 @@ public class MissileEntity extends Entity {
     private static final EntityDataAccessor<Vector3f> VELOCITY =
             SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.VECTOR3);
 
+    private static final EntityDataAccessor<Float> RCS_ANGULAR_ACCELERATION =
+            SynchedEntityData.defineId(MissileEntity.class, EntityDataSerializers.FLOAT);
+
 //    Used by spyglass achievement
     private boolean flying = false;
 
@@ -76,6 +79,7 @@ public class MissileEntity extends Entity {
         builder.define(BASE_OFFSET, LAUNCH_PAD_BASE_OFFSET);
         builder.define(BURNING, false);
         builder.define(VELOCITY, new Vector3f());
+        builder.define(RCS_ANGULAR_ACCELERATION, 0f);
     }
 
     @Override
@@ -145,6 +149,13 @@ public class MissileEntity extends Entity {
 
     public Vector3d getExhaustDirection(float partialTick) {
         return getOrientation(partialTick).transform(new Vector3d(0, -1, 0));
+    }
+
+    //    Not interpolated, as the direction is undefined while the missile is vertical
+    public Vector3d getPitchUpDirection() {
+        Vector3d nose = orientation.transform(new Vector3d(0, 1, 0));
+        Vector3d pitchUp = new Vector3d(0, 1, 0).fma(-nose.y, nose);
+        return pitchUp.lengthSquared() > 1e-10 ? pitchUp.normalize() : pitchUp.zero();
     }
 
     @Override
@@ -223,6 +234,14 @@ public class MissileEntity extends Entity {
 
     public void setVelocity(Vector3d velocity) {
         entityData.set(VELOCITY, velocity.get(new Vector3f()));
+    }
+
+    public float getRcsAngularAcceleration() {
+        return entityData.get(RCS_ANGULAR_ACCELERATION);
+    }
+
+    public void setRcsAngularAcceleration(float f) {
+        entityData.set(RCS_ANGULAR_ACCELERATION, f);
     }
 
     public ResourceLocation getWarheadType() {

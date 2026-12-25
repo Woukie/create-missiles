@@ -35,6 +35,9 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
     private double pitch;
     private double angularVelocity;
 
+    // Used solely for the model
+    private double rcsAngularAcceleration;
+
     @Override
     public void tick() {
         super.tick();
@@ -47,6 +50,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
                 .add(GRAVITY);
 
         if (tick >= pitchoverStartTick && hasFuelAt(tick)) autoPilot();
+
         pitch += angularVelocity * TICK_LENGTH;
 
         if (isBurningAt(tick)) acceleration.fma(thrusterType.getThrust() / wetMass, getNoseDirection());
@@ -91,7 +95,8 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         double stoppingDistance = angularVelocity * angularVelocity / (2 * RCS_ANGULAR_ACCELERATION) + Math.abs(angularVelocity) * TICK_LENGTH;
         boolean approaching = Math.signum(angularVelocity) == Math.signum(error);
         double direction = approaching && stoppingDistance >= Math.abs(error) ? -Math.signum(angularVelocity) : Math.signum(error);
-        angularVelocity += direction * deltaVelocity;
+        rcsAngularAcceleration = direction * deltaVelocity;
+        angularVelocity += rcsAngularAcceleration;
     }
 
     public Vector3d getLaunchDirection() {
@@ -203,6 +208,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
         if (entity == null) return;
         entity.setBaseOffset((float) (stats.getCentreOfMass(getPropellantMassAt(tick)) - stats.getLength()));
         entity.setBurning(isBurningAt(tick));
+        entity.setRcsAngularAcceleration((float) rcsAngularAcceleration);
         super.updateEntityModel(entity);
 
         Vector3d rotation = new Quaterniond().rotateTo(new Vector3d(0, 1, 0), getNoseDirection()).getEulerAnglesZYX(new Vector3d());
