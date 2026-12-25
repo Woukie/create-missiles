@@ -11,11 +11,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
-import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.*;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -30,6 +26,7 @@ import net.woukie.createmissiles.client.screens.NavigationPanelScreen;
 import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.item.BiomeVialItem;
 import net.woukie.createmissiles.particle.BuildShrapnel;
+import net.woukie.createmissiles.particle.RCSCloud;
 import net.woukie.createmissiles.registry.*;
 import org.jetbrains.annotations.NotNull;
 
@@ -92,6 +89,7 @@ public class CreateMissilesClient {
 
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleTypes.BUILD_SHRAPNEL.get(), BuildShrapnel.Provider::new);
+        event.registerSpriteSet(ParticleTypes.RCS_CLOUD.get(), RCSCloud.Provider::new);
     }
 
     public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {

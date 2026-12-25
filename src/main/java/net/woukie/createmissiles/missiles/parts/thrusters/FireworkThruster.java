@@ -52,6 +52,8 @@ public class FireworkThruster extends ThrusterType {
         float rcsThrust = entity.getRcsAngularAcceleration();
         if (Math.abs(rcsThrust) > 0.05 && PartTypes.get(entity.getChassisType()) instanceof ChassisType chassisType) {
             Vector3d chassisTop = entity.getExhaustDirection(partialTick).mul(-(getLength() + chassisType.getLength())).add(nozzle);
+            Vector3d velocity = entity.getPitchUpDirection().mul(-rcsThrust * 2f).add(entity.getVelocity(partialTick));
+            SubTickParticles.addParticle(net.woukie.createmissiles.registry.ParticleTypes.RCS_CLOUD.get(), chassisTop, velocity, 1, partialTick);
         }
     }
 

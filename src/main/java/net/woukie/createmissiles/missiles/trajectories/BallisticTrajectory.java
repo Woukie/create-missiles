@@ -49,6 +49,7 @@ public class BallisticTrajectory extends Trajectory implements AimableTrajectory
                 .mul(-stats.getDragFactor() * velocity.length() / wetMass)
                 .add(GRAVITY);
 
+        rcsAngularAcceleration = 0;
         if (tick >= pitchoverStartTick && hasFuelAt(tick)) autoPilot();
 
         pitch += angularVelocity * TICK_LENGTH;

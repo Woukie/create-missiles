@@ -12,6 +12,7 @@ public class ParticleTypes {
             DeferredRegister.create(Registries.PARTICLE_TYPE, CreateMissiles.MOD_ID);
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BUILD_SHRAPNEL = PARTICLE_TYPES.register("build_shrapnel", SimpleParticleType::new);
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> RCS_CLOUD = PARTICLE_TYPES.register("rcs_cloud", SimpleParticleType::new);
 
     public static void init(IEventBus modBus) {
         CreateMissiles.LOGGER.info("Registering particles for " + CreateMissiles.NAME);
