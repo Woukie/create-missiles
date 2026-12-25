@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -35,6 +36,8 @@ import org.lwjgl.glfw.GLFW;
 import java.text.DecimalFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
@@ -149,19 +152,19 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
 
         tbLaunchVelocity = makeBox(
                 new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, launchVelText),
-                positiveFloatFilter(),
+                positiveFloatFilter(40),
                 0xFFFF0000,
                 launchVelText
         );
         tbPitchoverTime = makeBox(
                 new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, pitchoverText),
-                positiveFloatFilter(),
+                positiveFloatFilter(Float.MAX_VALUE),
                 0xFF00FF00,
                 pitchoverText
         );
         tbIgnitionTime = makeBox(
                 new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, ignitionText),
-                positiveFloatFilter(),
+                positiveFloatFilter(Float.MAX_VALUE),
                 0xFF0000FF,
                 ignitionText
         );
@@ -184,6 +187,19 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         tbLaunchVelocity.setValue(String.valueOf(getMenu().getInitialVelocity()));
         tbIgnitionTime.setValue(String.valueOf(getMenu().getIgnitionTick() / 20f));
         tbPitchoverTime.setValue(String.valueOf(getMenu().getPitchoverTick() / 20f));
+    }
+
+    private void linkLaunchTimes() {
+        if (parseTickBox(tbPitchoverTime) <= parseTickBox(tbIgnitionTime)) return;
+        if (getFocused() == tbPitchoverTime) tbIgnitionTime.setValue(String.valueOf(parseTickBox(tbPitchoverTime) / 20f));
+        else if (getFocused() == tbIgnitionTime) tbPitchoverTime.setValue(String.valueOf(parseTickBox(tbIgnitionTime) / 20f));
+    }
+
+    @Override
+    public void setFocused(@Nullable GuiEventListener listener) {
+        var changedListener = getFocused() != null && getFocused() != listener;
+        if (changedListener) linkLaunchTimes();
+        super.setFocused(listener);
     }
 
     private void sendLaunchParameters() {
@@ -717,12 +733,12 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         hasGraph = true;
     }
 
-    private static @NotNull Predicate<String> positiveFloatFilter() {
+    private static @NotNull Predicate<String> positiveFloatFilter(float max) {
         return s -> {
             if (s.isEmpty() || s.equals(".")) return true;
             try {
                 var f = Float.parseFloat(s);
-                return f >= 0 && Float.isFinite(f);
+                return f >= 0 && Float.isFinite(f) && f <= max;
             } catch (NumberFormatException e) {
                 return false;
             }
