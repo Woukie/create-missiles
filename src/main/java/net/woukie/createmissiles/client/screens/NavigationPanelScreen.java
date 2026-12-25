@@ -21,6 +21,7 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.woukie.createmissiles.CreateMissiles;
 import net.woukie.createmissiles.MultiblockHelper;
 import net.woukie.createmissiles.inventory.NavigationPanelMenu;
+import net.woukie.createmissiles.missiles.MissileStats;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
@@ -31,13 +32,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector2d;
 import org.joml.Vector3d;
-import org.lwjgl.glfw.GLFW;
 
 import java.text.DecimalFormat;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.Consumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 
@@ -75,6 +73,7 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
     private static final int fuelWidth = 1;
     private static final int fuelHeight = 47;
     private static final int fuelClickMargin = 1;
+    private static final int burnTimeRightGap = 3;
 
     private static final int trajectoryLeft = 114;
     private static final int trajectoryTop = 16;
@@ -581,7 +580,6 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.pose().popPose();
     }
 
-    // TODO: draw burn duration under gauge, over gauge when not enough room
     private void renderFuel(GuiGraphics gui) {
         currentFuel1 += (getMenu().getFuelPercent() - currentFuel2) * 0.1;
         currentFuel2 += (currentFuel1 - currentFuel2) * 0.1;
@@ -593,6 +591,22 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         gui.pose().translate(fuelLeft, fuelTop, 0);
         gui.blit(FUEL, 0, barHeight, 0, 0, barHeight, fuelWidth, fuelHeight - barHeight, fuelWidth, barHeight);
         gui.blit(MIN_THRUST_DURATION, -2, barHeight - 2, 0, 0, 0, 3, 3, 3, 3);
+        renderBurnTime(gui, barHeight);
+        gui.pose().popPose();
+    }
+
+    private void renderBurnTime(GuiGraphics gui, int barHeight) {
+        if (!(PartTypes.get(getMenu().getWarhead()) instanceof WarheadType warheadType
+                && PartTypes.get(getMenu().getChassis()) instanceof ChassisType chassisType
+                && PartTypes.get(getMenu().getThruster()) instanceof ThrusterType thrusterType)) return;
+
+        double burnTime = Mth.clamp(currentFuel2, 0, 1) * new MissileStats(warheadType, chassisType, thrusterType).getBurnTime();
+        String text = new DecimalFormat("#0.00").format(burnTime) + "s";
+
+        gui.pose().pushPose();
+        gui.pose().translate(-burnTimeRightGap, barHeight, 0);
+        gui.pose().scale(0.5f, 0.5f, 1);
+        gui.drawString(this.font, text, -this.font.width(text), -this.font.lineHeight / 2, 0x404040, false);
         gui.pose().popPose();
     }
 
