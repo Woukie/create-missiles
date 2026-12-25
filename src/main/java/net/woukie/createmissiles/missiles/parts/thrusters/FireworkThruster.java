@@ -13,6 +13,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.woukie.createmissiles.CreateMissiles;
 import net.woukie.createmissiles.block.navigationpanel.NavigationPanelBlockEntity;
+import net.woukie.createmissiles.client.SubTickParticles;
 import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.missiles.Trajectory;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
@@ -40,10 +41,11 @@ public class FireworkThruster extends ThrusterType {
             if (!isBurning) {
                 level.addParticle(ParticleTypes.FLASH, true, nozzle.x, nozzle.y, nozzle.z, 0, 0, 0);
                 for (int i = 0; i < 12; i++) {
-                    level.addParticle(ParticleTypes.POOF, true, nozzle.x, nozzle.y, nozzle.z, velocity.x + random.nextGaussian() * 0.1, velocity.y + random.nextGaussian() * 0.1, velocity.z + random.nextGaussian() * 0.1);
+                    level.addParticle(ParticleTypes.POOF, true, nozzle.x, nozzle.y, nozzle.z, velocity.x + random.nextGaussian() * 0.2, velocity.y + random.nextGaussian() * 0.2, velocity.z + random.nextGaussian() * 0.2);
                 }
             }
-            level.addParticle(ParticleTypes.CLOUD, true, nozzle.x + random.nextGaussian() * 0.1, nozzle.y + random.nextGaussian() * 0.1, nozzle.z + random.nextGaussian() * 0.1, velocity.x, velocity.y, velocity.z);
+            velocity.add(random.nextGaussian() * 0.05, random.nextGaussian() * 0.05, random.nextGaussian() * 0.05);
+            SubTickParticles.addParticle(ParticleTypes.CLOUD, nozzle, velocity, 0.96, partialTick);
         }
     }
 

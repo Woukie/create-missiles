@@ -3,7 +3,8 @@
   "package": "net.woukie.createmissiles.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "MixinGameRenderer"
+    "MixinGameRenderer",
+    "ParticleEngineAccessor"
   ],
   "mixins": [
     "MixinBucketItem",
