@@ -1,5 +1,6 @@
 package net.woukie.createmissiles.block.navigationpanel;
 
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -44,6 +45,7 @@ import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
     public static final int SLOT_MAP = 0;
@@ -58,6 +60,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
     private final ContainerData dataAccess;
     private List<Double> launchAngles = new ArrayList<>();
     private int selectedLaunchAngle = -1;
+    private @Nullable CompletableFuture<List<Double>> pendingSolutions;
     private BlockPos lastLaunchPadCentre;
 
     public NavigationPanelBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
@@ -194,8 +197,13 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         AssemblyPanelBlockEntity assemblyPanel = (AssemblyPanelBlockEntity) blockEntity;
         if (!assemblyPanel.hasAllAssemblies()) return;
 
-        if (selectedLaunchAngle == -1) {
-            recalculateSolutions(assemblyPanel, launchPadCentre);
+        if (selectedLaunchAngle != -1) return;
+        if (pendingSolutions == null) {
+            startSolving(assemblyPanel, launchPadCentre);
+        } else if (pendingSolutions.isDone()) {
+            launchAngles.addAll(pendingSolutions.join());
+            pendingSolutions = null;
+            cycleSolution();
         }
     }
 
@@ -219,7 +227,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         this.ignitionTick = compoundTag.contains("IgnitionTick") ? compoundTag.getInt("IgnitionTick") : 0;
         this.pitchoverTick = compoundTag.contains("PitchoverTick") ? compoundTag.getInt("PitchoverTick") : 0;
 
-        launchAngles.clear();
+        clearSolutions();
         if (compoundTag.contains("LaunchAngles")) {
             var angles = compoundTag.getCompound("LaunchAngles");
             for (int i = 0; angles.contains("" + i); i++) launchAngles.add(angles.getDouble("" + i));
@@ -286,7 +294,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         return i == 0 && itemStack.is(Items.FILLED_MAP);
     }
 
-    private void recalculateSolutions(AssemblyPanelBlockEntity assemblyPanel, BlockPos launchPadCentre) {
+    private void startSolving(AssemblyPanelBlockEntity assemblyPanel, BlockPos launchPadCentre) {
         clearSolutions();
 
         var warheadType = (WarheadType) PartTypes.get(assemblyPanel.getItem(0));
@@ -297,15 +305,14 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
 
         Trajectory trajectory = thrusterType.createTrajectory(level, start, end, warheadType, chassisType, thrusterType, null, AimableTrajectorySolver.MAX_LAUNCH_ANGLE, this);
         if (trajectory instanceof AimableTrajectory aimableTrajectory) {
-            launchAngles.addAll(AimableTrajectorySolver.solve(aimableTrajectory));
+            pendingSolutions = CompletableFuture.supplyAsync(() -> AimableTrajectorySolver.solve(aimableTrajectory), Util.backgroundExecutor());
         }
-
-        cycleSolution();
     }
 
     private void clearSolutions() {
         launchAngles.clear();
         selectedLaunchAngle = -1;
+        pendingSolutions = null;
     }
 
     public void cycleSolution() {
