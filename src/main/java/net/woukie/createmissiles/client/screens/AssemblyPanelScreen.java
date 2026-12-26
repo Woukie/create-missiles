@@ -27,6 +27,10 @@ public class AssemblyPanelScreen extends AbstractContainerScreen<AssemblyPanelMe
     private static final int underlayWidth = 79;
     private static final int underlayHeight = 38;
 
+    private static final int missileMidlineLeft = 0;
+    private static final int missileMidlineTop = 11;
+    private static final int missileMidlineWidth = 47;
+
     private static final int mainTextLeft = 48;
     private static final int mainTextTop = 1;
 
@@ -75,6 +79,8 @@ public class AssemblyPanelScreen extends AbstractContainerScreen<AssemblyPanelMe
 
         gui.pose().pushPose();
         gui.pose().translate(adjustedLeft, adjustedTop, 0);
+        renderMarker(gui, stats.getCentreOfPressure() / stats.getLength(), 0xFF5C5CFF);
+        renderMarker(gui, stats.getCentreOfMass(stats.getPropellantMass()) / stats.getLength(), 0xFFFF5C5C);
         gui.pose().scale(0.5f, 0.5f, 1);
         gui.drawString(this.font, lengthText, lengthTextLeft*2 - this.font.width(lengthText) / 2, lengthTextTop*2, 0xFFFFFF, false);
         gui.drawString(this.font, massRatioText, mainTextLeft*2, mainTextTop*2, 0xFFFFFF, false);
@@ -82,5 +88,10 @@ public class AssemblyPanelScreen extends AbstractContainerScreen<AssemblyPanelMe
         gui.drawString(this.font, deltaVText, mainTextLeft*2, mainTextTop*2 + this.font.lineHeight * 2, 0xFFFFFF, false);
         gui.drawString(this.font, burnTimeText, burnTextLeft*2 - this.font.width(burnTimeText) / 2, burnTextTop*2 - font.lineHeight, 0xFFFFFF, false);
         gui.pose().popPose();
+    }
+
+    private void renderMarker(GuiGraphics gui, double proportionFromNose, int colour) {
+        int x = missileMidlineLeft + (int) Math.round((1 - proportionFromNose) * missileMidlineWidth - 2 / 2d);
+        gui.fill(x, missileMidlineTop, x + 2, missileMidlineTop + 2, colour);
     }
 }

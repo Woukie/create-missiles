@@ -75,6 +75,11 @@ public record MissileStats(WarheadType warheadType, ChassisType chassisType, Thr
         return getThrusterStart() + thrusterType.getLength() * 0.75;
     }
 
+    public double getCentreOfPressure() {
+        double moment = getNoseNormalForceFactor() * getNoseCentreOfPressure() + getFinNormalForceFactor() * getFinCentreOfPressure();
+        return moment / getNormalForceFactor();
+    }
+
     public double getCentreOfMass(double propellantMass) {
         double moment = warheadType.getMass() * warheadType.getLength() / 2
                 + (chassisType.getMass() + propellantMass) * (getChassisStart() + chassisType.getLength() / 2)
