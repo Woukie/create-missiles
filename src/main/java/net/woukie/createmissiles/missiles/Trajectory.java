@@ -74,7 +74,7 @@ public abstract class Trajectory {
      * @see Trajectory#loadFrom(CompoundTag, MinecraftServer)
      */
     public CompoundTag saveTo(CompoundTag data) {
-        data.putString("Dimension", levelKey.location().getPath());
+        data.putString("Dimension", levelKey.location().toString());
         if (entityId != null) data.putUUID("EntityID", entityId); // May be null if saved before first tick has fired on trajectory
         data.putInt("Tick", tick);
         data.putDouble("InitialPositionX", initialPosition.x);

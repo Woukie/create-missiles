@@ -3,7 +3,6 @@ package net.woukie.createmissiles.missiles;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -12,7 +11,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.woukie.createmissiles.CreateMissiles;
 import net.woukie.createmissiles.entity.MissileEntity;
-import net.woukie.createmissiles.missiles.asyncexplosionhandler.ExplosionHandler;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.registry.EntityTypes;
 import net.woukie.createmissiles.registry.PartTypes;
@@ -25,16 +23,15 @@ import java.util.UUID;
 public class Trajectories extends SavedData {
     private final List<Trajectory> activeTrajectories = new ArrayList<>();
     private final HashMap<UUID, Entity> entityCache = new HashMap<>();
-    private final List<UUID> killEntityWhenever = new ArrayList<>();
 
     private static Trajectories instance;
     private static boolean initialized = false;
     private static boolean destroyOnSave = false;
     private static MinecraftServer server;
 
-    public static final SavedData.Factory<ExplosionHandler> FACTORY = new SavedData.Factory<>(
-            ExplosionHandler::get,
-            (tag, provider) -> ExplosionHandler.get().load(tag),
+    public static final SavedData.Factory<Trajectories> FACTORY = new SavedData.Factory<>(
+            Trajectories::get,
+            (tag, provider) -> Trajectories.get().load(tag),
             null
     );
 
@@ -53,7 +50,7 @@ public class Trajectories extends SavedData {
 
         Trajectories.server = server;
         DimensionDataStorage storage = server.overworld().getDataStorage();
-        storage.computeIfAbsent(FACTORY, "Explosions");
+        storage.computeIfAbsent(FACTORY, "Trajectories");
     }
 
     public void stop() {
@@ -65,18 +62,6 @@ public class Trajectories extends SavedData {
     }
 
     public void serverTick(MinecraftServer server) {
-        killEntityWhenever.removeIf(uuid -> {
-            var levels = server.getAllLevels();
-            for (ServerLevel level : levels) {
-                Entity e = level.getEntity(uuid);
-                if (e == null) return false;
-                e.discard();
-                entityCache.remove(e.getUUID());
-                return true;
-            }
-            return false;
-        });
-
         activeTrajectories.forEach(trajectory -> {
             ServerLevel level = server.getLevel(trajectory.getLevelKey());
             if (level == null) return;
@@ -94,11 +79,10 @@ public class Trajectories extends SavedData {
             }
 
             UUID uuid = trajectory.getEntityId();
-            Entity entity = entityCache.computeIfAbsent(uuid, uuid1 -> level.getEntity(uuid));
+            Entity entity = entityCache.get(uuid);
 
-//            Entity has likely been serialised TODO: unless it's been /killed
-            if (entity == null || entity.isRemoved() || !entity.isAlive()) {
-                killEntityWhenever.add(uuid);
+//            just loaded from disk
+            if (entity == null || entity.isRemoved()) {
                 entityCache.remove(uuid);
                 trajectory.setEntityId(null); // To create a new entity for it next tick
             }
@@ -114,13 +98,8 @@ public class Trajectories extends SavedData {
         activeTrajectories.removeIf(trajectory -> {
             if (!trajectory.getSpent()) return false;
 
-            ServerLevel level = server.getLevel(trajectory.getLevelKey());
-            if (level != null) {
-                Entity entity = level.getEntity(trajectory.getEntityId());
-                if (entity != null) {
-                    entity.remove(Entity.RemovalReason.KILLED);
-                }
-            }
+            Entity entity = entityCache.remove(trajectory.getEntityId());
+            if (entity != null) entity.discard();
             setDirty();
             return true;
         });
@@ -138,8 +117,6 @@ public class Trajectories extends SavedData {
             launch(thrusterType.constructTrajectory(savedData, server));
         });
 
-        ListTag hitList = nbt.getList("HitList", 10);
-        killEntityWhenever.addAll(hitList.stream().map(tag -> UUID.fromString(tag.toString())).toList());
         CreateMissiles.LOGGER.info("Trajectories loaded");
 
         return this;
@@ -153,11 +130,7 @@ public class Trajectories extends SavedData {
             trajectories.add(trajectory.saveTo(new CompoundTag()));
         }
 
-        ListTag hitList = new ListTag();
-        hitList.addAll(killEntityWhenever.stream().map(uuid -> StringTag.valueOf(uuid.toString())).toList());
-
         compoundTag.put("Trajectories", trajectories);
-        compoundTag.put("HitList", hitList);
 
         if (destroyOnSave) {
             destroyOnSave = false;
@@ -165,7 +138,6 @@ public class Trajectories extends SavedData {
             server = null;
             activeTrajectories.clear();
             entityCache.clear();
-            killEntityWhenever.clear();
             instance = null;
         }
 
