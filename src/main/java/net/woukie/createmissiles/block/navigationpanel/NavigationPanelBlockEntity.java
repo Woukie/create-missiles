@@ -33,6 +33,7 @@ import net.woukie.createmissiles.block.navigationpanel.messages.UpdateMapDataMes
 import net.woukie.createmissiles.inventory.NavigationPanelMenu;
 import net.woukie.createmissiles.missiles.Trajectory;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
+import net.woukie.createmissiles.missiles.parts.MissilePartType;
 import net.woukie.createmissiles.missiles.parts.ThrusterType;
 import net.woukie.createmissiles.missiles.parts.WarheadType;
 import net.woukie.createmissiles.missiles.trajectories.AimableTrajectory;
@@ -44,6 +45,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
@@ -62,6 +64,7 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
     private int selectedLaunchAngle = -1;
     private @Nullable CompletableFuture<List<Double>> pendingSolutions;
     private BlockPos lastLaunchPadCentre;
+    private List<MissilePartType> lastParts;
 
     public NavigationPanelBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
@@ -196,6 +199,10 @@ public class NavigationPanelBlockEntity extends AbstractBasicBlockEntity {
         if (blockEntity == null) return;
         AssemblyPanelBlockEntity assemblyPanel = (AssemblyPanelBlockEntity) blockEntity;
         if (!assemblyPanel.hasAllAssemblies()) return;
+
+        List<MissilePartType> parts = Arrays.asList(PartTypes.get(assemblyPanel.getItem(0)), PartTypes.get(assemblyPanel.getItem(1)), PartTypes.get(assemblyPanel.getItem(2)));
+        if (lastParts != null && !lastParts.equals(parts)) clearSolutions();
+        lastParts = parts;
 
         if (selectedLaunchAngle != -1) return;
         if (pendingSolutions == null) {
