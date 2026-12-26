@@ -54,6 +54,8 @@ public class MissileEntity extends Entity {
 //    Used by spyglass achievement
     private boolean flying = false;
 
+    private boolean orphaned = false;
+
     private Vec3 lerp;
 
     private final Quaternionf prevOrientation = new Quaternionf();
@@ -102,12 +104,21 @@ public class MissileEntity extends Entity {
     public void load(CompoundTag compoundTag) {
         super.load(compoundTag);
         this.flying = compoundTag.getBoolean("Flying");
+        this.orphaned = this.flying;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !flying && super.shouldBeSaved();
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide) return;
+        if (!level().isClientSide) {
+            if (orphaned) discard();
+            return;
+        }
 
         if (lerp != null) {
             setPos(lerp);
