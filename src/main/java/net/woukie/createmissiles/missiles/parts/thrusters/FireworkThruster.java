@@ -93,12 +93,6 @@ public class FireworkThruster extends ThrusterType {
     }
 
     @Override
-    public void onLaunch(Trajectory trajectory, ServerLevel level) {
-        var p = trajectory.getPosition();
-        level.playSound(null, p.x, p.y, p.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.NEUTRAL, 1, 1);
-    }
-
-    @Override
     public ResourceLocation getResourceLocation() {
         return ResourceLocation.fromNamespaceAndPath(CreateMissiles.MOD_ID, "firework_thruster");
     }

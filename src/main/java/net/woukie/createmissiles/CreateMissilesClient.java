@@ -26,6 +26,8 @@ import net.woukie.createmissiles.client.screens.NavigationPanelScreen;
 import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.item.BiomeVialItem;
 import net.woukie.createmissiles.particle.BuildShrapnel;
+import net.woukie.createmissiles.particle.LaunchCloudFront;
+import net.woukie.createmissiles.particle.LaunchEmitter;
 import net.woukie.createmissiles.particle.RCSCloud;
 import net.woukie.createmissiles.registry.*;
 import org.jetbrains.annotations.NotNull;
@@ -90,6 +92,8 @@ public class CreateMissilesClient {
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleTypes.BUILD_SHRAPNEL.get(), BuildShrapnel.Provider::new);
         event.registerSpriteSet(ParticleTypes.RCS_CLOUD.get(), RCSCloud.Provider::new);
+        event.registerSpriteSet(ParticleTypes.LAUNCH_CLOUD_FRONT.get(), LaunchCloudFront.Provider::new);
+        event.registerSpecial(ParticleTypes.LAUNCH_EMITTER.get(), new LaunchEmitter.Provider());
     }
 
     public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {

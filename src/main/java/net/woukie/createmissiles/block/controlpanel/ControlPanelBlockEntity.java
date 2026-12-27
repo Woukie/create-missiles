@@ -426,6 +426,9 @@ public class ControlPanelBlockEntity extends AbstractBasicBlockEntity {
 
         getLevel().playSound(null, sourceBlockPos, SoundEvents.BUTTON.get(), SoundSource.BLOCKS);
 
+        for (var player : ((ServerLevel) level).players())
+            ((ServerLevel) level).sendParticles(player, net.woukie.createmissiles.registry.ParticleTypes.LAUNCH_EMITTER.get(), true, source.x, source.y + 0.5, source.z, 1, 0, 0, 0, 0);
+
         Trajectories trajectories = Trajectories.get();
         trajectories.launch(trajectory);
         warheadType.onLaunch(trajectory, (ServerLevel) level);
