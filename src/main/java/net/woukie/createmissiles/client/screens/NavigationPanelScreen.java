@@ -190,9 +190,10 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         if (getFocused() != listener && getFocused() instanceof SmallEditBox box) {
             if (parseBox(box) < 0) box.setValue("0.0");
             if (parseVelocityBox(tbLaunchVelocity) > 40) tbLaunchVelocity.setValue(String.valueOf(40));
-            if (parseTickBox(tbPitchoverTime) <= parseTickBox(tbIgnitionTime)) return;
-            if (getFocused() == tbPitchoverTime) tbIgnitionTime.setValue(String.valueOf(parseTickBox(tbPitchoverTime) / 20f));
-            else if (getFocused() == tbIgnitionTime) tbPitchoverTime.setValue(String.valueOf(parseTickBox(tbIgnitionTime) / 20f));
+            if (parseTickBox(tbPitchoverTime) > parseTickBox(tbIgnitionTime)) {
+                if (box == tbPitchoverTime) tbIgnitionTime.setValue(String.valueOf(parseTickBox(tbPitchoverTime) / 20f));
+                else if (box == tbIgnitionTime) tbPitchoverTime.setValue(String.valueOf(parseTickBox(tbIgnitionTime) / 20f));
+            }
         }
         super.setFocused(listener);
     }
