@@ -151,19 +151,16 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
 
         tbLaunchVelocity = makeBox(
                 new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, launchVelText),
-                positiveFloatFilter(40),
                 0xFFFF0000,
                 launchVelText
         );
         tbPitchoverTime = makeBox(
                 new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, pitchoverText),
-                positiveFloatFilter(Float.MAX_VALUE),
                 0xFF00FF00,
                 pitchoverText
         );
         tbIgnitionTime = makeBox(
                 new SmallEditBox(this.font, 0, 0, launchBoxesWidth, 6, ignitionText),
-                positiveFloatFilter(Float.MAX_VALUE),
                 0xFF0000FF,
                 ignitionText
         );
@@ -171,8 +168,8 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         resetLaunchBoxes();
     }
 
-    private SmallEditBox makeBox(SmallEditBox box, Predicate<String> filter, int colour, Component message) {
-        box.setFilter(filter);
+    private SmallEditBox makeBox(SmallEditBox box, int colour, Component message) {
+        box.setFilter(floatFilter());
         box.setMaxLength(10);
         box.setFocused(false);
         box.setVisible(false);
@@ -188,16 +185,15 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         tbPitchoverTime.setValue(String.valueOf(getMenu().getPitchoverTick() / 20f));
     }
 
-    private void linkLaunchTimes() {
-        if (parseTickBox(tbPitchoverTime) <= parseTickBox(tbIgnitionTime)) return;
-        if (getFocused() == tbPitchoverTime) tbIgnitionTime.setValue(String.valueOf(parseTickBox(tbPitchoverTime) / 20f));
-        else if (getFocused() == tbIgnitionTime) tbPitchoverTime.setValue(String.valueOf(parseTickBox(tbIgnitionTime) / 20f));
-    }
-
     @Override
     public void setFocused(@Nullable GuiEventListener listener) {
-        var changedListener = getFocused() != null && getFocused() != listener;
-        if (changedListener) linkLaunchTimes();
+        if (getFocused() != listener && getFocused() instanceof SmallEditBox box) {
+            if (parseBox(box) < 0) box.setValue("0.0");
+            if (parseVelocityBox(tbLaunchVelocity) > 40) tbLaunchVelocity.setValue(String.valueOf(40));
+            if (parseTickBox(tbPitchoverTime) <= parseTickBox(tbIgnitionTime)) return;
+            if (getFocused() == tbPitchoverTime) tbIgnitionTime.setValue(String.valueOf(parseTickBox(tbPitchoverTime) / 20f));
+            else if (getFocused() == tbIgnitionTime) tbPitchoverTime.setValue(String.valueOf(parseTickBox(tbIgnitionTime) / 20f));
+        }
         super.setFocused(listener);
     }
 
@@ -284,6 +280,8 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
 
     @Override
     public boolean mouseClicked(double x, double z, int i) {
+        if (getFocused() instanceof SmallEditBox box && !box.isMouseOver(x, z)) setFocused(null);
+
         if (page == 0 && getMenu().hasMultipleSolutions() && isHovering(cycleSolutionsButtonLeft, cycleSolutionsButtonTop, cycleSolutionsButtonWidth, cycleSolutionsButtonHeight, x, z)) {
             getMenu().cycleSolutions();
         }
@@ -747,12 +745,12 @@ public class NavigationPanelScreen extends AbstractContainerScreen<NavigationPan
         hasGraph = true;
     }
 
-    private static @NotNull Predicate<String> positiveFloatFilter(float max) {
+    private static @NotNull Predicate<String> floatFilter() {
         return s -> {
             if (s.isEmpty() || s.equals(".")) return true;
             try {
-                var f = Float.parseFloat(s);
-                return f >= 0 && Float.isFinite(f) && f <= max;
+                Float.parseFloat(s);
+                return true;
             } catch (NumberFormatException e) {
                 return false;
             }
