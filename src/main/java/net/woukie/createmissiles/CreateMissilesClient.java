@@ -3,6 +3,7 @@ package net.woukie.createmissiles;
 import com.simibubi.create.foundation.item.render.CustomRenderedItems;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
@@ -25,8 +26,9 @@ import net.woukie.createmissiles.client.screens.DroneScreen;
 import net.woukie.createmissiles.client.screens.NavigationPanelScreen;
 import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.item.BiomeVialItem;
+import net.woukie.createmissiles.mixin.ParticleEngineAccessor;
 import net.woukie.createmissiles.particle.BuildShrapnel;
-import net.woukie.createmissiles.particle.LaunchCloudFront;
+import net.woukie.createmissiles.particle.LaunchCloud;
 import net.woukie.createmissiles.particle.LaunchEmitter;
 import net.woukie.createmissiles.particle.RCSCloud;
 import net.woukie.createmissiles.registry.*;
@@ -53,9 +55,20 @@ public class CreateMissilesClient {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.isPaused()) return;
 
+        float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(true);
+
         for (var entity : minecraft.level.entitiesForRendering()) {
             if (entity instanceof MissileEntity missile && !minecraft.level.tickRateManager().isEntityFrozen(missile))
-                missile.onRenderFrame(event.getPartialTick().getGameTimeDeltaPartialTick(true));
+                missile.onRenderFrame(partialTick);
+        }
+
+        if (!minecraft.level.tickRateManager().runsNormally()) return;
+
+        var emitters = ((ParticleEngineAccessor) minecraft.particleEngine).createmissiles$getParticles().get(ParticleRenderType.NO_RENDER);
+        if (emitters == null) return;
+
+        for (var particle : emitters) {
+            if (particle instanceof LaunchEmitter emitter) emitter.onRenderFrame(partialTick);
         }
     }
 
@@ -92,7 +105,7 @@ public class CreateMissilesClient {
     public static void registerParticles(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(ParticleTypes.BUILD_SHRAPNEL.get(), BuildShrapnel.Provider::new);
         event.registerSpriteSet(ParticleTypes.RCS_CLOUD.get(), RCSCloud.Provider::new);
-        event.registerSpriteSet(ParticleTypes.LAUNCH_CLOUD_FRONT.get(), LaunchCloudFront.Provider::new);
+        event.registerSpriteSet(ParticleTypes.LAUNCH_CLOUD.get(), LaunchCloud.Provider::new);
         event.registerSpecial(ParticleTypes.LAUNCH_EMITTER.get(), new LaunchEmitter.Provider());
     }
 

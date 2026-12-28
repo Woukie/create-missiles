@@ -36,6 +36,7 @@ import net.woukie.createmissiles.block.launchpad.LaunchPadBlockEntity;
 import net.woukie.createmissiles.block.navigationpanel.NavigationPanelBlockEntity;
 import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.inventory.ControlPanelMenu;
+import net.woukie.createmissiles.missiles.MissileStats;
 import net.woukie.createmissiles.missiles.Trajectories;
 import net.woukie.createmissiles.missiles.Trajectory;
 import net.woukie.createmissiles.missiles.parts.ChassisType;
@@ -427,7 +428,7 @@ public class ControlPanelBlockEntity extends AbstractBasicBlockEntity {
         getLevel().playSound(null, sourceBlockPos, SoundEvents.BUTTON.get(), SoundSource.BLOCKS);
 
         for (var player : ((ServerLevel) level).players())
-            ((ServerLevel) level).sendParticles(player, net.woukie.createmissiles.registry.ParticleTypes.LAUNCH_EMITTER.get(), true, source.x, source.y + 0.5, source.z, 1, 0, 0, 0, 0);
+            ((ServerLevel) level).sendParticles(player, net.woukie.createmissiles.registry.ParticleTypes.LAUNCH_EMITTER.get(), true, source.x, source.y + 0.5, source.z, 0, 0, navigationPanel.getInitialVelocity() * MissileStats.TICK_LENGTH, 0, 1);
 
         Trajectories trajectories = Trajectories.get();
         trajectories.launch(trajectory);
