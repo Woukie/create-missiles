@@ -5,9 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
@@ -37,8 +34,8 @@ public class FireworkThruster extends ThrusterType {
 
         var isBurning = entity.isBurning();
         var wasBurning = entity.wasBurning();
+        var velocity = entity.getExhaustDirection(partialTick).mul(2).add(entity.getVelocity(partialTick));
         if (isBurning || wasBurning) {
-            Vector3d velocity = entity.getExhaustDirection(partialTick).mul(2).add(entity.getVelocity(partialTick));
             if (!isBurning) {
                 level.addParticle(ParticleTypes.FLASH, true, nozzle.x, nozzle.y, nozzle.z, 0, 0, 0);
                 for (int i = 0; i < 12; i++) {
@@ -46,14 +43,19 @@ public class FireworkThruster extends ThrusterType {
                 }
             }
             velocity.add(random.nextGaussian() * 0.05, random.nextGaussian() * 0.05, random.nextGaussian() * 0.05);
-            SubTickParticles.addParticle(ParticleTypes.CLOUD, nozzle, velocity, 0.96, partialTick);
         }
 
-        float rcsThrust = entity.getRcsAngularAcceleration();
-        if (Math.abs(rcsThrust) > 0.05 && PartTypes.get(entity.getChassisType()) instanceof ChassisType chassisType) {
-            Vector3d chassisTop = entity.getExhaustDirection(partialTick).mul(-(getLength() + chassisType.getLength())).add(nozzle);
-            Vector3d velocity = entity.getPitchUpDirection().mul(-rcsThrust * 2f).add(entity.getVelocity(partialTick));
-            SubTickParticles.addParticle(net.woukie.createmissiles.registry.ParticleTypes.RCS_CLOUD.get(), chassisTop, velocity, 1, partialTick);
+        var rcsThrust = entity.getRcsAngularAcceleration();
+        var first = Math.floor(entity.getLastFrameTime() * 8) + 1;
+        var last = Math.floor((entity.tickCount + partialTick) * 8);
+        for (var i = first; i <= last; i++) {
+            if (isBurning || wasBurning) SubTickParticles.addParticle(ParticleTypes.CLOUD, nozzle, velocity, 0.96, partialTick);
+
+            if (Math.abs(rcsThrust) > 0.05 && PartTypes.get(entity.getChassisType()) instanceof ChassisType chassisType) {
+                Vector3d chassisTop = entity.getExhaustDirection(partialTick).mul(-(getLength() + chassisType.getLength())).add(nozzle);
+                Vector3d rcsVelocity = entity.getPitchUpDirection().mul(-rcsThrust * 2f).add(entity.getVelocity(partialTick));
+                SubTickParticles.addParticle(net.woukie.createmissiles.registry.ParticleTypes.RCS_CLOUD.get(), chassisTop, rcsVelocity, 1, partialTick);
+            }
         }
     }
 
@@ -90,12 +92,6 @@ public class FireworkThruster extends ThrusterType {
     @Override
     public float getLength() {
         return 0.4375f;
-    }
-
-    @Override
-    public void onLaunch(Trajectory trajectory, ServerLevel level) {
-        var p = trajectory.getPosition();
-        level.playSound(null, p.x, p.y, p.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.NEUTRAL, 1, 1);
     }
 
     @Override

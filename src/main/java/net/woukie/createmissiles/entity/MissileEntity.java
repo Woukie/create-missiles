@@ -64,6 +64,7 @@ public class MissileEntity extends Entity {
     private final Vector3d prevVelocity = new Vector3d();
     private final Vector3d velocity = new Vector3d();
     private boolean wasBurning = false;
+    private double lastFrameTime = 0;
 
     public MissileEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -146,6 +147,7 @@ public class MissileEntity extends Entity {
             thrusterType.onRenderFrame(this, partialTick);
 
         wasBurning = isBurning();
+        lastFrameTime = tickCount + partialTick;
     }
 
     private Quaternionf getOrientation(float partialTick) {
@@ -229,6 +231,10 @@ public class MissileEntity extends Entity {
 
     public boolean wasBurning() {
         return wasBurning;
+    }
+
+    public double getLastFrameTime() {
+        return lastFrameTime;
     }
 
     public void setBurning(boolean burning) {
