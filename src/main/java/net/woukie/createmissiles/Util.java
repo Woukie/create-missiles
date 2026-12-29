@@ -16,6 +16,7 @@ import java.util.function.Function;
 public class Util {
     //    Supercover line algorithm
     //    Stops when consumer returns true
+    //    Don't mess with the vector
     public static void traverseSupercover(Vector3d start, Vector3d end, Function<Vector3d, Boolean> callback) {
         Vector3d startFloor = new Vector3d(Math.floor(start.x), Math.floor(start.y), Math.floor(start.z));
         Vector3d endFloor = new Vector3d(Math.floor(end.x), Math.floor(end.y), Math.floor(end.z));
@@ -42,8 +43,9 @@ public class Util {
                 delta.z == 0 ? Double.POSITIVE_INFINITY : deltaDist.z * ((step.z > 0 ? (startFloor.z + 1) - start.z : start.z - startFloor.z))
         );
 
+        Vector3d center = new Vector3d();
         for (int i = 0; i < 1 + (int) delta.x + (int) delta.y + (int) delta.z; i++) {
-            Vector3d center = new Vector3d(current).add(0.5, 0.5, 0.5);
+            center.set(current).add(0.5, 0.5, 0.5);
             if (callback.apply(center)) return;
 
             if (maxDist.x < maxDist.y && maxDist.x < maxDist.z) {
