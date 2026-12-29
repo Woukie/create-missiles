@@ -11,12 +11,10 @@ import net.minecraft.world.level.storage.DimensionDataStorage;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.woukie.createmissiles.CreateMissiles;
 import net.woukie.createmissiles.client.CreateFlashMessage;
-import net.woukie.createmissiles.entity.drone.DroneHandler;
-import net.woukie.createmissiles.registry.Packets;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class ExplosionHandler extends SavedData {
     private List<Explosion> explosions = new ArrayList<>();
@@ -85,10 +83,20 @@ public class ExplosionHandler extends SavedData {
     }
 
     public void serverTick(MinecraftServer server) {
+        final long deadline = System.nanoTime() + 12000000;
+        explosions.forEach(explosion -> explosion.captureLoadedChunks(deadline));
+
+        boolean processed = !explosions.isEmpty();
+        if (processed) setDirty();
+        while (processed && System.nanoTime() < deadline) {
+            processed = false;
+            for (Explosion explosion : explosions) if (explosion.processBlocks(deadline)) processed = true;
+        }
+
         explosions.removeIf(explosion -> {
-            explosion.serverTick(server);
             if (explosion.isComplete()) {
                 CreateMissiles.LOGGER.info("Explosion at {} is complete", explosion.getOrigin().toShortString());
+                explosion.releaseSnapshot();
                 setDirty();
                 return true;
             }
@@ -107,7 +115,7 @@ public class ExplosionHandler extends SavedData {
     }
 
     public ExplosionHandler load(CompoundTag nbt) {
-        this.explosions = new ArrayList<>(nbt.getList("Explosions", 10).stream().map(tag -> Explosion.load((CompoundTag) tag, server)).toList());
+        this.explosions = new ArrayList<>(nbt.getList("Explosions", 10).stream().map(tag -> Explosion.load((CompoundTag) tag, server)).filter(Objects::nonNull).toList());
         CreateMissiles.LOGGER.info("Explosions loaded");
         this.explosions.forEach(Explosion::startCrunching);
         return this;
