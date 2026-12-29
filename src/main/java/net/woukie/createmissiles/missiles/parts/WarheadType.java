@@ -2,13 +2,13 @@ package net.woukie.createmissiles.missiles.parts;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import net.woukie.createmissiles.missiles.Trajectory;
 import org.joml.Vector3d;
 
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static net.woukie.createmissiles.Util.traverseSupercover;
@@ -27,11 +27,10 @@ public abstract class WarheadType extends MissilePartType {
     public abstract float getNoseDragCoefficient();
 
     @Override
-    public void registerJEIStats(MutableComponent component) {
-        super.registerJEIStats(component);
+    public void appendStats(List<Component> stats) {
+        super.appendStats(stats);
         // TODO: Make this pretty ('pointed', 'conical', 'blunt' or whatever)
-        component.append(Component.translatable("description.jei.createmissiles.generic.nose_drag_coefficient", Float.toString(getNoseDragCoefficient())));
-        component.append("\n");
+        stats.add(Component.translatable("description.jei.createmissiles.generic.nose_drag_coefficient", Float.toString(getNoseDragCoefficient())));
     }
 
     @Override

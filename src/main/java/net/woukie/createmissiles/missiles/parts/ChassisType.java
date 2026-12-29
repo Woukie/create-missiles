@@ -1,7 +1,8 @@
 package net.woukie.createmissiles.missiles.parts;
 
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
+
+import java.util.List;
 
 public abstract class ChassisType extends MissilePartType {
     @Override
@@ -17,9 +18,8 @@ public abstract class ChassisType extends MissilePartType {
     public abstract float getFuelCapacity();
 
     @Override
-    public void registerJEIStats(MutableComponent component) {
-        super.registerJEIStats(component);
-        component.append(Component.translatable("description.jei.createmissiles.generic.capacity", Float.toString(getFuelCapacity())));
-        component.append("\n");
+    public void appendStats(List<Component> stats) {
+        super.appendStats(stats);
+        stats.add(Component.translatable("description.jei.createmissiles.generic.capacity", Float.toString(getFuelCapacity())));
     }
 }

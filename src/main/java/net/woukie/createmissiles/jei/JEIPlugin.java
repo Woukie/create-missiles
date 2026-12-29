@@ -16,6 +16,9 @@ import net.woukie.createmissiles.registry.Items;
 import net.woukie.createmissiles.registry.PartTypes;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @JeiPlugin
 public class JEIPlugin implements IModPlugin {
     @Override
@@ -46,7 +49,9 @@ public class JEIPlugin implements IModPlugin {
             ItemStack stack = AssemblyItem.createWith(location, item);
 
             var description = Component.empty();
-            partType.registerJEIStats(description);
+            List<Component> stats = new ArrayList<>();
+            partType.appendStats(stats);
+            stats.forEach(stat -> description.append(stat).append("\n"));
             description.append("\n");
             description.append(Component.translatable("description.jei." + location.getNamespace() + "." + location.getPath()));
             registration.addItemStackInfo(stack, description);

@@ -2,7 +2,6 @@ package net.woukie.createmissiles.missiles.parts;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
@@ -11,6 +10,8 @@ import net.woukie.createmissiles.entity.MissileEntity;
 import net.woukie.createmissiles.missiles.Trajectory;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3d;
+
+import java.util.List;
 
 import static net.woukie.createmissiles.missiles.MissileStats.STANDARD_GRAVITY;
 
@@ -41,15 +42,11 @@ public abstract class ThrusterType extends MissilePartType {
     }
 
     @Override
-    public void registerJEIStats(MutableComponent component) {
-        super.registerJEIStats(component);
-        component.append(Component.translatable("description.jei.createmissiles.generic.thrust", Float.toString(getThrust())));
-        component.append("\n");
-        component.append(Component.translatable("description.jei.createmissiles.generic.specific_impulse", Float.toString(getSpecificImpulse())));
-        component.append("\n");
-        component.append(Component.translatable("description.jei.createmissiles.generic.propellant_density", Float.toString(getPropellantDensity())));
-        component.append("\n");
-        component.append(Component.translatable("description.jei.createmissiles.generic.fin_size", Float.toString(getFinSize())));
-        component.append("\n");
+    public void appendStats(List<Component> stats) {
+        super.appendStats(stats);
+        stats.add(Component.translatable("description.jei.createmissiles.generic.thrust", Float.toString(getThrust())));
+        stats.add(Component.translatable("description.jei.createmissiles.generic.specific_impulse", Float.toString(getSpecificImpulse())));
+        stats.add(Component.translatable("description.jei.createmissiles.generic.propellant_density", Float.toString(getPropellantDensity())));
+        stats.add(Component.translatable("description.jei.createmissiles.generic.fin_size", Float.toString(getFinSize())));
     }
 }
