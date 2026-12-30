@@ -93,6 +93,8 @@ public class ExplosionHandler extends SavedData {
             for (Explosion explosion : explosions) if (explosion.processBlocks(deadline)) processed = true;
         }
 
+        explosions.forEach(Explosion::launchPending);
+
         explosions.removeIf(explosion -> {
             if (explosion.isComplete()) {
                 CreateMissiles.LOGGER.info("Explosion at {} is complete", explosion.getOrigin().toShortString());

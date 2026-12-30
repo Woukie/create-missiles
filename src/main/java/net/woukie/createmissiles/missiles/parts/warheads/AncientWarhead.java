@@ -43,7 +43,8 @@ public class AncientWarhead extends WarheadType {
         var level = server.getLevel(trajectory.getLevelKey());
         if (level == null) return;
         level.playSound(null, BlockPos.containing(hitPosition), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 10, 1);
-        ExplosionHandler.get().createExplosion(new Explosion(level, hitPosition, 15));
+        Explosion explosion = new Explosion(level, hitPosition, 15);
+        ExplosionHandler.get().createExplosion(explosion);
 
         EntityType.WARDEN.spawn(level, BlockPos.containing(hitPosition), MobSpawnType.MOB_SUMMONED);
 
@@ -59,7 +60,7 @@ public class AncientWarhead extends WarheadType {
                     (random.nextDouble() / 2 + 0.5) * velocity,
                     random.nextDouble() * velocity - velocity / 2
             );
-            level.addFreshEntity(ball);
+            explosion.launchWhenCleared(ball);
         }
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -18,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import net.woukie.createmissiles.ExplosionResistanceOverrides;
 import org.joml.Vector3d;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -34,6 +36,8 @@ public class Explosion {
     private final Level level;
 
     private final int maxRadius;
+
+    private final List<Entity> pendingLaunches = new ArrayList<>();
 
     private CompoundTag savedProgress;
     private ExplosionSnapshot snapshot;
@@ -119,7 +123,7 @@ public class Explosion {
 
     public boolean processBlocks(long deadline) {
         if (stopped) return false;
-        var cleared = sweep.isComplete() && crater.isCleared();
+        var cleared = isCleared();
         if (cleared && !snapshot.isFullyCaptured()) return false;
         for (int i = 0; i < 8 && System.nanoTime() - deadline < 0; i++) {
             if (!(cleared ? crater.settle() : crater.processBlock())) return i > 0;
@@ -127,8 +131,22 @@ public class Explosion {
         return true;
     }
 
+    private boolean isCleared() {
+        return sweep.isComplete() && crater.isCleared();
+    }
+
+    public void launchWhenCleared(Entity entity) {
+        pendingLaunches.add(entity);
+    }
+
+    public void launchPending() {
+        if (stopped || pendingLaunches.isEmpty() || !isCleared()) return;
+        pendingLaunches.forEach(level::addFreshEntity);
+        pendingLaunches.clear();
+    }
+
     public boolean isComplete() {
-        return sweep.isComplete() && crater.isComplete();
+        return pendingLaunches.isEmpty() && sweep.isComplete() && crater.isComplete();
     }
 
     public void releaseSnapshot() {
@@ -145,6 +163,12 @@ public class Explosion {
         data.putDouble("Decay", decay);
         data.put("Sweep", sweep.save());
         data.put("Crater", crater.save());
+        ListTag launches = new ListTag();
+        for (Entity entity : pendingLaunches) {
+            CompoundTag entityData = new CompoundTag();
+            if (entity.save(entityData)) launches.add(entityData);
+        }
+        data.put("PendingLaunches", launches);
         return data;
     }
 
@@ -155,6 +179,8 @@ public class Explosion {
         if (level == null) return null;
         Explosion explosion = new Explosion(level, origin, data.getDouble("Power"), decay);
         explosion.savedProgress = data.contains("Workers") ? convertWorkers(data.getList("Workers", Tag.TAG_COMPOUND)) : data;
+        for (Tag entityData : data.getList("PendingLaunches", Tag.TAG_COMPOUND))
+            EntityType.create((CompoundTag) entityData, level).ifPresent(explosion::launchWhenCleared);
         return explosion;
     }
 

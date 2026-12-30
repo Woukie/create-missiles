@@ -42,7 +42,8 @@ public class FlamingWarhead extends WarheadType {
         var level = server.getLevel(trajectory.getLevelKey());
         if (level == null) return;
         level.playSound(null, BlockPos.containing(hitPosition), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 10, 1);
-        ExplosionHandler.get().createExplosion(new Explosion(level, hitPosition, 8));
+        Explosion explosion = new Explosion(level, hitPosition, 8);
+        ExplosionHandler.get().createExplosion(explosion);
 
         var random = new Random();
         for (int i = 0; i < 20; i++) {
@@ -56,7 +57,7 @@ public class FlamingWarhead extends WarheadType {
                    random.nextDouble() * velocity,
                     random.nextDouble() * velocity - velocity / 2
             );
-            level.addFreshEntity(fireball);
+            explosion.launchWhenCleared(fireball);
         }
 
         level.addParticle(ParticleTypes.LAVA, hitPosition.x, hitPosition.y, hitPosition.z, random.nextGaussian() * 0.05, 0.005, random.nextGaussian() * 0.05);

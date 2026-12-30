@@ -47,11 +47,12 @@ public class GuardianWarhead extends WarheadType {
         if (level == null) return;
         level.playSound(null, BlockPos.containing(hitPosition), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 10, 1);
         level.playSound(null, BlockPos.containing(hitPosition), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.HOSTILE, 10, 1);
-        ExplosionHandler.get().createExplosion(new Explosion(level, hitPosition, 15));
+        Explosion explosion = new Explosion(level, hitPosition, 15);
+        ExplosionHandler.get().createExplosion(explosion);
 
         var random = new Random();
         for (int i = 0; i < 30; i++) {
-            GuardianballEntity ball = new GuardianballEntity(EntityTypes.FROSTBALL.get(), level);
+            GuardianballEntity ball = new GuardianballEntity(EntityTypes.GUARDIANBALL.get(), level);
             ball.setNoGravity(false);
             ball.setPos(hitPosition.add(0, 1.5, 0));
             var velocity = ballVelocity;
@@ -61,7 +62,7 @@ public class GuardianWarhead extends WarheadType {
                     (random.nextDouble() / 2 + 0.5) * velocity,
                     random.nextDouble() * velocity - velocity / 2
             );
-            level.addFreshEntity(ball);
+            explosion.launchWhenCleared(ball);
         }
 
         EntityType.ELDER_GUARDIAN.spawn(level, BlockPos.containing(hitPosition), MobSpawnType.MOB_SUMMONED);

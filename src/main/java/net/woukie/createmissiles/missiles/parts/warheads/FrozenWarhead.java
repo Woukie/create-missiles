@@ -41,7 +41,8 @@ public class FrozenWarhead extends WarheadType {
         var level = server.getLevel(trajectory.getLevelKey());
         if (level == null) return;
         level.playSound(null, BlockPos.containing(hitPosition), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 10, 1);
-        ExplosionHandler.get().createExplosion(new Explosion(level, hitPosition, 10));
+        Explosion explosion = new Explosion(level, hitPosition, 10);
+        ExplosionHandler.get().createExplosion(explosion);
 
         var random = new Random();
         for (int i = 0; i < 30; i++) {
@@ -55,7 +56,7 @@ public class FrozenWarhead extends WarheadType {
                     (random.nextDouble() / 2 + 0.5) * velocity,
                     random.nextDouble() * velocity - velocity / 2
             );
-            level.addFreshEntity(ball);
+            explosion.launchWhenCleared(ball);
         }
     }
 
