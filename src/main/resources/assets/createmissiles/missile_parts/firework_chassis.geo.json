@@ -1,0 +1,67 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.firework_chassis",
+				"texture_width": 24,
+				"texture_height": 22,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [0, 1, 0]
+			},
+			"bones": [
+				{
+					"name": "stage_1",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, -4, -3], "size": [6, 4, 6], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [0, 0]}
+					],
+					"locators": {
+						"top_1": [0, 4, 0]
+					}
+				},
+				{
+					"name": "stage_2",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, -7, -3], "size": [6, 7, 6], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [0, 0]}
+					],
+					"locators": {
+						"top_2": [0, 7, 0]
+					}
+				},
+				{
+					"name": "stage_3",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, -10, -3], "size": [6, 10, 6], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [0, 0]}
+					],
+					"locators": {
+						"top_3": [0, 10, 0]
+					}
+				},
+				{
+					"name": "stage_4",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, -13, -3], "size": [6, 13, 6], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [0, 0]}
+					],
+					"locators": {
+						"top_4": [0, 13, 0]
+					}
+				},
+				{
+					"name": "stage_5",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, -16, -3], "size": [6, 16, 6], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [0, 0]}
+					],
+					"locators": {
+						"top_5": [0, 16, 0]
+					}
+				}
+			]
+		}
+	]
+}

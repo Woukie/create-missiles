@@ -1,0 +1,76 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.frost_thruster",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [0, 1, 0]
+			},
+			"bones": [
+				{
+					"name": "stage_1",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, 0, -3], "size": [6, 2, 6], "uv": [40, 23]},
+						{"origin": [-3, 2, -3], "size": [6, 5, 6], "uv": [9, 6]}
+					],
+					"locators": {
+						"top_1": [0, 7, 0]
+					}
+				},
+				{
+					"name": "stage_2",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, 0, -3], "size": [6, 2, 6], "uv": [40, 23]},
+						{"origin": [-4, 2, -4], "size": [8, 7, 8], "uv": [6, 4]}
+					],
+					"locators": {
+						"top_2": [0, 8, 0]
+					}
+				},
+				{
+					"name": "stage_3",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, 0, -3], "size": [6, 2, 6], "uv": [40, 23]},
+						{"origin": [-5, 2, -5], "size": [10, 9, 10], "uv": [3, 2]}
+					],
+					"locators": {
+						"top_3": [0, 11, 0]
+					}
+				},
+				{
+					"name": "stage_4",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, 0, -3], "size": [6, 2, 6], "uv": [40, 23]},
+						{"origin": [-6, 2, -6], "size": [12, 11, 12], "uv": [0, 0]}
+					],
+					"locators": {
+						"top_4": [0, 13, 0]
+					}
+				},
+				{
+					"name": "stage_5",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-7.0328, 1.8076, -1], "size": [2, 5, 2], "pivot": [-6.0328, 4.3076, 0], "rotation": [-180, 0, 22.5], "uv": [48, 16]},
+						{"origin": [-3, 0, -3], "size": [6, 2, 6], "uv": [40, 23]},
+						{"origin": [-6, 2, -6], "size": [12, 11, 12], "uv": [0, 0]},
+						{"origin": [-1, 1.8076, -7.0328], "size": [2, 5, 2], "pivot": [0, 4.3076, -6.0328], "rotation": [90, -67.5, 90], "uv": [48, 16]},
+						{"origin": [-1, 1.8076, 5.0328], "size": [2, 5, 2], "pivot": [0, 4.3076, 6.0328], "rotation": [-90, 67.5, 90], "uv": [48, 16]},
+						{"origin": [5.0328, 1.8076, -1], "size": [2, 5, 2], "pivot": [6.0328, 4.3076, 0], "rotation": [0, 0, 157.5], "uv": [48, 16]}
+					],
+					"locators": {
+						"top_5": [0, 13, 0]
+					}
+				}
+			]
+		}
+	]
+}

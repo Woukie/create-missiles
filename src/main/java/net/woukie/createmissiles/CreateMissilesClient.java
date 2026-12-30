@@ -20,6 +20,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.woukie.createmissiles.client.AssemblyRenderer;
 import net.woukie.createmissiles.client.FlashHandler;
+import net.woukie.createmissiles.client.GeoPartModelLoader;
 import net.woukie.createmissiles.client.screens.AssemblyPanelScreen;
 import net.woukie.createmissiles.client.screens.ControlPanelScreen;
 import net.woukie.createmissiles.client.screens.DroneScreen;
@@ -42,6 +43,7 @@ public class CreateMissilesClient {
         modEventBus.addListener(EntityRenderers::registerEntityRenderers);
         modEventBus.addListener(EntityRenderers::registerLayerDefinitions);
         modEventBus.addListener(CreateMissilesClient::registerScreens);
+        modEventBus.addListener(CreateMissilesClient::registerReloadListeners);
         modEventBus.addListener(CreateMissilesClient::clientSetup);
         modEventBus.addListener(CreateMissilesClient::onRegisterClientExtensions);
         modEventBus.addListener(CreateMissilesClient::registerParticles);
@@ -72,6 +74,10 @@ public class CreateMissilesClient {
         }
     }
 
+    public static void registerReloadListeners(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener(new GeoPartModelLoader());
+    }
+
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(Menus.CONTROL_PANEL.get(), ControlPanelScreen::new);
         event.register(Menus.NAVIGATION_PANEL.get(), NavigationPanelScreen::new);
@@ -98,7 +104,6 @@ public class CreateMissilesClient {
             );
         });
 
-        PartModels.init();
         PonderIndex.addPlugin(new PonderPlugin());
     }
 

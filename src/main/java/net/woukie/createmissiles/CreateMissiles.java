@@ -186,7 +186,6 @@ public class CreateMissiles {
             );
         });
 
-        PartModels.init();
         PonderIndex.addPlugin(new PonderPlugin());
     }
 

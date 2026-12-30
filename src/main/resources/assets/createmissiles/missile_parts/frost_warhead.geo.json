@@ -1,0 +1,71 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.frost_warhead",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [0, 1, 0]
+			},
+			"bones": [
+				{
+					"name": "stage_1",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-4, 0, -4], "size": [8, 8, 8], "uv": [0, 13]}
+					],
+					"locators": {
+						"top_1": [0, 8, 0]
+					}
+				},
+				{
+					"name": "stage_2",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-1, -5, -5], "size": [2, 2, 1], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [3, 32]},
+						{"origin": [-4, 0, -4], "size": [8, 8, 8], "uv": [0, 13]}
+					],
+					"locators": {
+						"top_2": [0, 8, 0]
+					}
+				},
+				{
+					"name": "stage_3",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-1, -5, -6], "size": [2, 2, 2], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [2, 31]},
+						{"origin": [-4, 0, -4], "size": [8, 8, 8], "uv": [0, 13]}
+					],
+					"locators": {
+						"top_3": [0, 8, 0]
+					}
+				},
+				{
+					"name": "stage_4",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-1, -5, -7], "size": [2, 2, 3], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [1, 30]},
+						{"origin": [-4, 0, -4], "size": [8, 8, 8], "uv": [0, 13]}
+					],
+					"locators": {
+						"top_4": [0, 8, 0]
+					}
+				},
+				{
+					"name": "stage_5",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-1, -5, -8], "size": [2, 2, 4], "pivot": [0, 0, 0], "rotation": [0, 0, -180], "uv": [0, 29]},
+						{"origin": [-4, 0, -4], "size": [8, 8, 8], "uv": [0, 13]}
+					],
+					"locators": {
+						"top_5": [0, 8, 0]
+					}
+				}
+			]
+		}
+	]
+}

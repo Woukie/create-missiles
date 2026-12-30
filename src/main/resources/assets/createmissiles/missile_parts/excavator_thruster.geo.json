@@ -1,0 +1,95 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.excavator_thruster",
+				"texture_width": 48,
+				"texture_height": 48,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [0, 1, 0]
+			},
+			"bones": [
+				{
+					"name": "stage_1",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-2.5, 0, -2.5], "size": [5, 3, 5], "pivot": [0, 1.5, 0], "rotation": [0, -180, 0], "uv": [0, 9]}
+					],
+					"locators": {
+						"top_1": [0, 3, 0]
+					}
+				},
+				{
+					"name": "stage_2",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-2.5, 0, -2.5], "size": [5, 3, 5], "pivot": [0, 1.5, 0], "rotation": [0, -180, 0], "uv": [0, 9]},
+						{"origin": [-2, 3, -2], "size": [4, 2, 4], "pivot": [0, 4, 0], "rotation": [0, -180, 0], "uv": [2, 3]}
+					],
+					"locators": {
+						"top_2": [0, 5, 0]
+					}
+				},
+				{
+					"name": "stage_3",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-3, 4, -1], "size": [6, 1, 2], "pivot": [0, 4.5, 0], "rotation": [0, 90, 0], "uv": [2, 0]},
+						{"origin": [-2.5, 0, -2.5], "size": [5, 3, 5], "pivot": [0, 1.5, 0], "rotation": [0, -180, 0], "uv": [0, 9]},
+						{"origin": [-2, 3, -2], "size": [4, 2, 4], "pivot": [0, 4, 0], "rotation": [0, -180, 0], "uv": [2, 3]}
+					],
+					"locators": {
+						"top_3": [0, 5, 0]
+					}
+				},
+				{
+					"name": "stage_4",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-2, 3, -2], "size": [4, 2, 4], "pivot": [0, 4, 0], "rotation": [0, -180, 0], "uv": [2, 3]},
+						{"origin": [-3, 4, -1], "size": [6, 1, 2], "pivot": [0, 4.5, 0], "rotation": [0, 90, 0], "uv": [2, 0]},
+						{"origin": [-3, 4, -1], "size": [6, 1, 2], "pivot": [0, 4.5, 0], "rotation": [0, -180, 0], "uv": [2, 0]},
+						{"origin": [-2.5, 0, -2.5], "size": [5, 3, 5], "pivot": [0, 1.5, 0], "rotation": [0, -180, 0], "uv": [0, 9]}
+					],
+					"locators": {
+						"top_4": [0, 5, 0]
+					}
+				},
+				{
+					"name": "stage_5",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [2.426, -0.6142, -1], "size": [1, 5, 2], "pivot": [2.926, 1.8858, 0], "rotation": [0, 90, -22.5], "uv": [20, 11]},
+						{"origin": [-2.5, 0, -2.5], "size": [5, 3, 5], "pivot": [0, 1.5, 0], "rotation": [0, -180, 0], "uv": [0, 9]},
+						{"origin": [-2, 3, -2], "size": [4, 2, 4], "pivot": [0, 4, 0], "rotation": [0, -180, 0], "uv": [2, 3]},
+						{"origin": [-3, 4, -1], "size": [6, 1, 2], "pivot": [0, 4.5, 0], "rotation": [0, 90, 0], "uv": [2, 0]},
+						{"origin": [-3, 4, -1], "size": [6, 1, 2], "pivot": [0, 4.5, 0], "rotation": [0, -180, 0], "uv": [2, 0]},
+						{"origin": [-3.426, -0.6142, -1], "size": [1, 5, 2], "pivot": [-2.926, 1.8858, 0], "rotation": [0, 90, 22.5], "uv": [20, 11]}
+					],
+					"locators": {
+						"top_5": [0, 5, 0]
+					}
+				},
+				{
+					"name": "stage_6",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-2, 3, -2], "size": [4, 2, 4], "pivot": [0, 4, 0], "rotation": [0, -180, 0], "uv": [2, 3]},
+						{"origin": [-0.5, -0.6142, -3.926], "size": [1, 5, 2], "pivot": [0, 1.8858, -2.926], "rotation": [-22.5, 0, 0], "uv": [20, 11]},
+						{"origin": [2.426, -0.6142, -1], "size": [1, 5, 2], "pivot": [2.926, 1.8858, 0], "rotation": [0, 90, -22.5], "uv": [20, 11]},
+						{"origin": [-0.5, -0.6142, 1.926], "size": [1, 5, 2], "pivot": [0, 1.8858, 2.926], "rotation": [22.5, 0, 0], "uv": [20, 11]},
+						{"origin": [-2.5, 0, -2.5], "size": [5, 3, 5], "pivot": [0, 1.5, 0], "rotation": [0, -180, 0], "uv": [0, 9]},
+						{"origin": [-3, 4, -1], "size": [6, 1, 2], "pivot": [0, 4.5, 0], "rotation": [0, 90, 0], "uv": [2, 0]},
+						{"origin": [-3, 4, -1], "size": [6, 1, 2], "pivot": [0, 4.5, 0], "rotation": [0, -180, 0], "uv": [2, 0]},
+						{"origin": [-3.426, -0.6142, -1], "size": [1, 5, 2], "pivot": [-2.926, 1.8858, 0], "rotation": [0, 90, 22.5], "uv": [20, 11]}
+					],
+					"locators": {
+						"top_6": [0, 5, 0]
+					}
+				}
+			]
+		}
+	]
+}

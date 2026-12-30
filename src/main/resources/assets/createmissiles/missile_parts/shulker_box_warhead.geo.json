@@ -1,0 +1,53 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.shulker_box_warhead",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3,
+				"visible_bounds_offset": [0, 1, 0]
+			},
+			"bones": [
+				{
+					"name": "stage_1",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-7.5, 2.025, -0.5], "size": [6, 3, 1], "pivot": [-4.5, 3.525, 0], "rotation": [0, 90, 0], "uv": [40, 0]},
+						{"origin": [-5, 0.025, -5], "size": [10, 2, 10], "pivot": [0, 1.025, 0], "rotation": [0, -180, 0], "uv": [0, 20]},
+						{"origin": [1.5, 2.025, -0.5], "size": [6, 3, 1], "pivot": [4.5, 3.525, 0], "rotation": [0, -90, 0], "uv": [40, 0]},
+						{"origin": [-3, 2.025, 4], "size": [6, 3, 1], "pivot": [0, 3.525, 4.5], "rotation": [0, -180, 0], "uv": [40, 0]},
+						{"origin": [-3, 2.025, -5], "size": [6, 3, 1], "uv": [40, 0]}
+					],
+					"locators": {
+						"top_1": [0, 5, 0]
+					}
+				},
+				{
+					"name": "stage_2",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-5, 0, -5], "size": [10, 10, 10], "pivot": [0, 5, 0], "rotation": [0, -180, 0], "uv": [0, 32]}
+					],
+					"locators": {
+						"top_2": [0, 10, 0]
+					}
+				},
+				{
+					"name": "stage_3",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{"origin": [-1, 9, 0], "size": [2, 1, 4], "pivot": [0, 10, 0], "rotation": [152.5, -135, 0], "uv": [40, 4]},
+						{"origin": [-1, 9, 0], "size": [2, 1, 4], "pivot": [0, 10, 0], "rotation": [152.5, -22.5, 0], "uv": [40, 9]},
+						{"origin": [-5, 0, -5], "size": [10, 10, 10], "uv": [0, 0]}
+					],
+					"locators": {
+						"top_3": [0, 10, 0]
+					}
+				}
+			]
+		}
+	]
+}

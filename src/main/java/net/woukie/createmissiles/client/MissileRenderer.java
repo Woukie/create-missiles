@@ -26,6 +26,10 @@ public class MissileRenderer extends EntityRenderer<MissileEntity> {
     private record BakedKey(MissilePartModel model, int stage) {}
     private static final Map<BakedKey, ModelPart> BAKED_PARTS = new HashMap<>();
 
+    static void clearBakedParts() {
+        BAKED_PARTS.clear();
+    }
+
     public MissileRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
